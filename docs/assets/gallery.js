@@ -1,18 +1,21 @@
 'use strict';
-const PAGE = 24;
+const PAGE = 24, COLS = 'id,created_at,title,author,note,card,shapes,downloads', small = new Map();
 let rows = [], offset = 0, total = 0, seq = 0;
 
 function query() {
   const q = $('q').value.trim().replace(/[,()*%\\.:"']/g, ' ').trim();
-  let p = REST + '?select=id,created_at,title,author,note,card,shapes&status=eq.approved&order=created_at.' + $('order').value + ',id.asc'
+  const order = { new: 'created_at.desc', old: 'created_at.asc', pop: 'downloads.desc,created_at.desc' }[$('order').value] || 'created_at.desc';
+  let p = REST + '?select=' + COLS + '&status=eq.approved&order=' + order + ',id.asc'
     + '&limit=' + PAGE + '&offset=' + offset;
   if (q) p += '&or=' + encodeURIComponent('(title.ilike.*' + q + '*,author.ilike.*' + q + '*)');
   return p;
 }
+function subline(row) { return row.author + ' · ' + t('dlCount', { n: row.downloads || 0 }); }
 function tile(row) {
   const b = el('button', 'tile'); b.type = 'button';
   const c = makeCanvas(200); draw(c, row.card);
-  b.append(c, el('b', '', row.title), el('small', '', row.author + ' · ' + row.shapes + ' ' + t('shapes')));
+  const s = el('small', '', subline(row)); small.set(row.id, s);
+  b.append(c, el('b', '', row.title), s);
   b.onclick = () => { history.replaceState(null, '', '#card=' + row.id); openDetail(row); };
   return b;
 }
@@ -37,7 +40,7 @@ async function openFromHash() {
   const m = location.hash.match(/^#card=([0-9a-f-]{36})$/i); if (!m) return;
   try {
     await ready;
-    const { data } = await api(REST + '?select=id,created_at,title,author,note,card,shapes&status=eq.approved&id=eq.' + m[1]);
+    const { data } = await api(REST + '?select=' + COLS + '&status=eq.approved&id=eq.' + m[1]);
     if (data && data[0]) openDetail(data[0]); else toast(t('notFound'));
   } catch { toast(t('loadFail')); }
 }
@@ -46,6 +49,7 @@ setupLang(() => { $('grid').replaceChildren(...rows.map(tile)); if (!rows.length
 let timer;
 $('q').addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(() => load(true), 350); });
 $('order').onchange = () => load(true);
+document.addEventListener('card-downloads', e => { const s = small.get(e.detail.id); if (s) s.textContent = subline(e.detail); });
 $('more').onclick = () => load(false);
 window.addEventListener('hashchange', openFromHash);
 load(true); openFromHash();

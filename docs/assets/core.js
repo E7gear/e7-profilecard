@@ -17,7 +17,8 @@ const TXT = {
   navGallery: ['갤러리', 'Gallery'], navUpload: ['카드 올리기', 'Share a card'], navTool: ['도구 받기', 'Get the tool'],
   lead: ['다른 사람이 만든 프로필 카드를 구경하고, card.json을 받아 게임에 똑같이 만들어 보세요.',
          'Browse profile cards made by others, download the card.json and build the same card in the game.'],
-  search: ['제목이나 만든 사람 검색', 'Search title or author'], newest: ['최신순', 'Newest'], oldest: ['오래된 순', 'Oldest'],
+  search: ['제목이나 만든 사람 검색', 'Search title or author'], newest: ['최신순', 'Newest'], oldest: ['오래된 순', 'Oldest'], popular: ['인기순 (많이 받은 순)', 'Most downloaded'],
+  dlCount: ['받기 {n}', '{n} downloads'],
   empty: ['아직 공개된 카드가 없습니다. 첫 카드를 올려 주세요!', 'No cards yet. Be the first to share one!'],
   noMatch: ['검색 결과가 없습니다.', 'No matching cards.'],
   more: ['더 보기', 'Load more'], loading: ['불러오는 중…', 'Loading…'],
@@ -149,9 +150,24 @@ function saveJson(card, name) {
   const url = URL.createObjectURL(new Blob([JSON.stringify(card, null, 2)], { type: 'application/json' }));
   const a = document.createElement('a'); a.href = url; a.download = fileSafe(name) + '.json'; a.click(); setTimeout(() => URL.revokeObjectURL(url), 8000);
 }
+async function copyText(text) {
+  try { await navigator.clipboard.writeText(text); return; } catch {}
+  const a = document.createElement('textarea'); a.value = text; a.setAttribute('readonly', ''); a.style.position = 'fixed'; a.style.opacity = '0';
+  document.body.append(a); a.select(); document.execCommand('copy'); a.remove();
+}
 function toast(msg) {
   let b = $('toast'); if (!b) { b = el('div', 'toast'); b.id = 'toast'; b.setAttribute('role', 'status'); document.body.append(b); }
   b.textContent = msg; b.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => b.classList.remove('on'), 1800);
+}
+
+// Counts one download per card per browser (the database only lets anyone add 1 to an approved card).
+async function countDownload(row) {
+  const key = 'e7pc-dl-' + row.id;
+  try { if (localStorage.getItem(key)) return; localStorage.setItem(key, '1'); } catch { return; }
+  try {
+    const { data } = await api('/rest/v1/rpc/profile_card_download', { method: 'POST', body: { card_id: row.id } });
+    if (Number.isFinite(data)) { row.downloads = data; document.dispatchEvent(new CustomEvent('card-downloads', { detail: row })); }
+  } catch (e) { console.warn(e); }
 }
 
 // ---------- card detail dialog (gallery and admin) ----------
@@ -180,15 +196,16 @@ function openDetail(row, extra) {
     d.timer = setInterval(() => { k++; slide.value = k; show(k); if (k >= n) stop(); }, 90);
   };
   $('dtitle').textContent = row.title;
-  $('dmeta').textContent = t('by') + ' ' + row.author + ' · ' + fmtDate(row.created_at) + ' · ' + n + ' ' + t('shapes');
+  const meta = () => { $('dmeta').textContent = t('by') + ' ' + row.author + ' · ' + fmtDate(row.created_at) + ' · ' + n + ' ' + t('shapes') + (row.downloads != null ? ' · ' + t('dlCount', { n: row.downloads }) : ''); };
+  meta();
   $('dnote').textContent = row.note || ''; $('dnote').hidden = !row.note;
   const btns = $('dbtns'); btns.replaceChildren();
-  const b1 = el('button', 'btn primary', t('dlJson')); b1.onclick = () => saveJson(card, row.title);
-  const b2 = el('button', 'btn', t('copyJson')); b2.onclick = async () => { await navigator.clipboard.writeText(JSON.stringify(card)); toast(t('copied')); };
+  const b1 = el('button', 'btn primary', t('dlJson')); b1.onclick = () => { saveJson(card, row.title); if (!extra) countDownload(row).then(meta); };
+  const b2 = el('button', 'btn', t('copyJson')); b2.onclick = async () => { await copyText(JSON.stringify(card)); toast(t('copied')); if (!extra) countDownload(row).then(meta); };
   btns.append(b1, b2);
   if (!extra) {
     const b3 = el('button', 'btn', t('copyLink'));
-    b3.onclick = async () => { await navigator.clipboard.writeText(location.origin + location.pathname + '#card=' + row.id); toast(t('copied')); };
+    b3.onclick = async () => { await copyText(location.origin + location.pathname + '#card=' + row.id); toast(t('copied')); };
     btns.append(b3);
   }
   $('dhowT').textContent = t('howTitle'); $('dhow').textContent = t('how');

@@ -28,7 +28,7 @@ async function change(id, method, body) {
 function row(r) {
   const box = el('div', 'arow'), c = makeCanvas(96); draw(c, r.card);
   const info = el('div');
-  info.append(el('b', '', r.title), el('div', 'muted', r.author + ' · ' + fmtDate(r.created_at) + ' · ' + r.shapes + ' ' + t('shapes')));
+  info.append(el('b', '', r.title), el('div', 'muted', r.author + ' · ' + fmtDate(r.created_at) + ' · ' + r.shapes + ' ' + t('shapes') + ' · ' + t('dlCount', { n: r.downloads || 0 })));
   if (r.note) info.append(el('div', 'note', r.note));
   const acts = el('div', 'acts');
   const btn = (k, cls, fn) => { const b = el('button', 'btn ' + cls, t(k)); b.onclick = async () => { b.disabled = true; try { await fn(); } catch (e) { console.error(e); toast(t('actFail')); b.disabled = false; } }; acts.append(b); };
@@ -59,7 +59,7 @@ async function list() {
   $('state').textContent = t('loading'); $('list').replaceChildren();
   try {
     const order = status === 'pending' ? 'asc' : 'desc';
-    const [{ data }] = await Promise.all([call(REST + '?select=id,created_at,title,author,note,card,shapes,status&status=eq.' + status + '&order=created_at.' + order + '&limit=200'), ready]);
+    const [{ data }] = await Promise.all([call(REST + '?select=id,created_at,title,author,note,card,shapes,status,downloads&status=eq.' + status + '&order=created_at.' + order + '&limit=200'), ready]);
     rows = data; $('list').replaceChildren(...rows.map(row));
     $('state').textContent = rows.length ? '' : t('nothing');
   } catch (e) { if (token) $('state').textContent = t('loadFail'); }

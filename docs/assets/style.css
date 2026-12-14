@@ -12,6 +12,8 @@ nav{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .btn.primary{background:var(--wine);border-color:var(--wine);color:#fff}
 .btn.dark{background:var(--plum);border-color:var(--plum);color:#fff}
 .btn.ghost{background:transparent}
+.btn.danger{border-color:#d9a3a3;color:#b3261e}
+.btn.danger:hover{background:#b3261e;border-color:#b3261e;color:#fff}
 .btn[disabled]{opacity:.45;cursor:default}
 .btn:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid #d9a9b1;outline-offset:2px}
 .lead{margin:18px 0 6px;color:var(--muted)}

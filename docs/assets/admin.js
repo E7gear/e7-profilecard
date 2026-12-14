@@ -20,6 +20,11 @@ async function call(path, opt = {}) {
   try { return await api(path, { ...opt, token }); }
   catch (e) { if (e.status === 401) signedOut(t('expired')); throw e; }
 }
+// Changes one card and checks that the database really changed it (row-level security can silently skip rows).
+async function change(id, method, body) {
+  const { data } = await call(REST + '?id=eq.' + id + '&select=id', { method, body, prefer: 'return=representation' });
+  if (!Array.isArray(data) || data.length !== 1) throw Error('no row changed');
+}
 function row(r) {
   const box = el('div', 'arow'), c = makeCanvas(96); draw(c, r.card);
   const info = el('div');
@@ -39,15 +44,15 @@ function row(r) {
       const body = { title: ti.value.trim().slice(0, 60), author: au.value.trim().slice(0, 30), note: no.value.trim().slice(0, 300) };
       if (!body.title || !body.author) return toast(t('needFields'));
       ok.disabled = true;
-      try { await call(REST + '?id=eq.' + r.id, { method: 'PATCH', body, prefer: 'return=minimal' }); Object.assign(r, body); box.replaceWith(row(r)); toast(t('savedEdit')); }
+      try { await change(r.id, 'PATCH', body); Object.assign(r, body); box.replaceWith(row(r)); toast(t('savedEdit')); }
       catch (e) { console.error(e); toast(t('actFail')); ok.disabled = false; }
     };
     const bar = el('div', 'dbtns'); bar.append(ok, no2); f.append(bar); info.append(f); ti.focus();
   });
-  const set = s => async () => { await call(REST + '?id=eq.' + r.id, { method: 'PATCH', body: { status: s, reviewed_at: new Date().toISOString() }, prefer: 'return=minimal' }); box.remove(); };
+  const set = s => async () => { await change(r.id, 'PATCH', { status: s, reviewed_at: new Date().toISOString() }); box.remove(); toast(t('done')); };
   if (r.status !== 'approved') btn('approve', 'primary', set('approved'));
   if (r.status !== 'rejected') btn('reject', '', set('rejected'));
-  btn('remove', 'ghost', async () => { if (!confirm(t('confirmDel'))) return; await call(REST + '?id=eq.' + r.id, { method: 'DELETE', prefer: 'return=minimal' }); box.remove(); });
+  btn('remove', 'danger', async () => { if (!confirm(t('confirmDel'))) return; await change(r.id, 'DELETE'); box.remove(); toast(t('deleted')); });
   box.append(c, info, acts); return box;
 }
 async function list() {

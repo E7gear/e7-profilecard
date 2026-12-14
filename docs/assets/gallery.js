@@ -4,7 +4,8 @@ let rows = [], offset = 0, total = 0, seq = 0;
 
 function query() {
   const q = $('q').value.trim().replace(/[,()*%\\.:"']/g, ' ').trim();
-  const order = { new: 'created_at.desc', old: 'created_at.asc', pop: 'downloads.desc,created_at.desc' }[$('order').value] || 'created_at.desc';
+  // desc/asc are the values older cached pages still send
+  const order = { new: 'created_at.desc', desc: 'created_at.desc', old: 'created_at.asc', asc: 'created_at.asc', pop: 'downloads.desc,created_at.desc' }[$('order').value] || 'created_at.desc';
   let p = REST + '?select=' + COLS + '&status=eq.approved&order=' + order + ',id.asc'
     + '&limit=' + PAGE + '&offset=' + offset;
   if (q) p += '&or=' + encodeURIComponent('(title.ilike.*' + q + '*,author.ilike.*' + q + '*)');

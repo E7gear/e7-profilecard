@@ -18,6 +18,10 @@ GPT가 만든 도형 설계(card.json)를 에픽세븐 PC 버전 프로필 카�
 - 게임 업데이트로 편집 화면이 바뀌면 위치가 틀어질 수 있습니다.
 - 다른 사람에게는 처음 받은 ZIP을 그대로 전달하세요.
 
+
+### 라이선스
+개인적인 사용과 원본 ZIP 무료 전달만 허용합니다. 수정본 배포와 판매는 금지입니다. 직접 만든 카드 JSON은 자유롭게 공유해도 됩니다. 자세한 내용은 [LICENSE](LICENSE)를 보세요. 비공식 팬 제작 도구이며, 게임 관련 자산의 권리는 Smilegate와 Super Creative 등 원저작권자에게 있습니다.
+
 ---
 
 ## English
@@ -40,3 +44,6 @@ See `00_README.txt` in the ZIP for details.
 - This tool sends automated input to the game. Check the game's terms of service and use it at your own risk.
 - Screen positions were measured on the Korean PC client. If the global client's editor looks different, positions may be off; always test the first few shapes.
 - A game update may change the editor layout and shift positions.
+
+### License
+Personal use and free sharing of the original ZIP only. Modified redistribution and selling are not allowed. Card JSON files you make are yours to share. See [LICENSE](LICENSE). Unofficial fan-made tool; rights to game-related assets belong to their owners, including Smilegate and Super Creative.

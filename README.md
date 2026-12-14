@@ -4,6 +4,8 @@ GPT가 만든 도형 설계(card.json)를 에픽세븐 PC 버전 프로필 카�
 
 **다운로드:** [E7_ProfileCard_Windows.zip](https://github.com/E7gear/e7-profilecard/releases/latest/download/E7_ProfileCard_Windows.zip)
 
+**카드 갤러리:** [e7gear.github.io/e7-profilecard](https://e7gear.github.io/e7-profilecard/) — 다른 사람이 만든 카드를 구경하고 card.json을 받거나, 내 카드를 올려 공유할 수 있습니다.
+
 ### 사용 순서 (자세한 내용은 압축 안의 `00_시작하기.txt`)
 1. 압축을 풀고 Python을 설치합니다(이미 있으면 건너뜀).
 2. `01_setup.cmd`를 실행합니다.
@@ -29,6 +31,8 @@ GPT가 만든 도형 설계(card.json)를 에픽세븐 PC 버전 프로필 카�
 **Epic Seven Profile Card Auto-Placer (Windows PC)** takes a shape design (card.json) made by an AI such as ChatGPT and places it shape by shape in the profile card editor of the Epic Seven PC client. You save the card yourself.
 
 **Download:** [E7_ProfileCard_Windows_EN.zip](https://github.com/E7gear/e7-profilecard/releases/latest/download/E7_ProfileCard_Windows_EN.zip)
+
+**Card gallery:** [e7gear.github.io/e7-profilecard](https://e7gear.github.io/e7-profilecard/) — browse cards made by others, download their card.json, or share your own.
 
 1. Extract the ZIP and install Python if you don't have it.
 2. Run `01_setup.cmd`.

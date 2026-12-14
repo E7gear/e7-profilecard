@@ -6,6 +6,11 @@ GPT가 만든 도형 설계(card.json)를 에픽세븐 PC 버전 프로필 카�
 
 **카드 갤러리:** [e7gear.github.io/e7-profilecard](https://e7gear.github.io/e7-profilecard/) — 다른 사람이 만든 카드를 구경하고 card.json을 받거나, 내 카드를 올려 공유할 수 있습니다.
 
+### AI로 만들 때 추천 설정
+- 모델: **GPT 6.3 Astra 이상급** AI를 추천합니다.
+- 추론(생각) 강도: **Extra High 이상**을 추천합니다.
+- 더 낮은 모델이나 추론 강도에서는 도형 수가 모자라거나 모양이 크게 어긋날 수 있습니다.
+
 ### 사용 순서 (자세한 내용은 압축 안의 `00_시작하기.txt`)
 1. 압축을 풀고 Python을 설치합니다(이미 있으면 건너뜀).
 2. `01_setup.cmd`를 실행합니다.
@@ -34,6 +39,12 @@ GPT가 만든 도형 설계(card.json)를 에픽세븐 PC 버전 프로필 카�
 
 **Card gallery:** [e7gear.github.io/e7-profilecard](https://e7gear.github.io/e7-profilecard/) — browse cards made by others, download their card.json, or share your own.
 
+### Recommended AI settings
+- Model: an AI at the level of **GPT 6.3 Astra or better** is recommended.
+- Reasoning effort: **Extra High or higher** is recommended.
+- With weaker models or lower reasoning effort, the design may have too few shapes or come out noticeably off.
+
+### How to use
 1. Extract the ZIP and install Python if you don't have it.
 2. Run `01_setup.cmd`.
 3. In ChatGPT, attach `E7_ProfileCard_Kit_EN.zip` and a picture, paste `AI_PROMPT.txt`, and save the card.json you get into `my_cards`.

@@ -28,6 +28,22 @@ function row(r) {
   const acts = el('div', 'acts');
   const btn = (k, cls, fn) => { const b = el('button', 'btn ' + cls, t(k)); b.onclick = async () => { b.disabled = true; try { await fn(); } catch (e) { console.error(e); toast(t('actFail')); b.disabled = false; } }; acts.append(b); };
   btn('view', '', async () => { openDetail(r, el('p', 'muted', 'id ' + r.id)); });
+  btn('edit', '', async () => {
+    if (info.querySelector('.editf')) return;
+    const f = el('div', 'editf');
+    const mk = (k, v, max, area) => { const l = el('label', 'f', t(k)), i = el(area ? 'textarea' : 'input', 'full'); if (!area) i.type = 'text'; i.maxLength = max; i.value = v; l.append(i); f.append(l); return i; };
+    const ti = mk('fTitle', r.title, 60), au = mk('fAuthor', r.author, 30), no = mk('fNote', r.note || '', 300, true);
+    const ok = el('button', 'btn primary', t('saveEdit')), no2 = el('button', 'btn ghost', t('cancel'));
+    no2.onclick = () => f.remove();
+    ok.onclick = async () => {
+      const body = { title: ti.value.trim().slice(0, 60), author: au.value.trim().slice(0, 30), note: no.value.trim().slice(0, 300) };
+      if (!body.title || !body.author) return toast(t('needFields'));
+      ok.disabled = true;
+      try { await call(REST + '?id=eq.' + r.id, { method: 'PATCH', body, prefer: 'return=minimal' }); Object.assign(r, body); box.replaceWith(row(r)); toast(t('savedEdit')); }
+      catch (e) { console.error(e); toast(t('actFail')); ok.disabled = false; }
+    };
+    const bar = el('div', 'dbtns'); bar.append(ok, no2); f.append(bar); info.append(f); ti.focus();
+  });
   const set = s => async () => { await call(REST + '?id=eq.' + r.id, { method: 'PATCH', body: { status: s, reviewed_at: new Date().toISOString() }, prefer: 'return=minimal' }); box.remove(); };
   if (r.status !== 'approved') btn('approve', 'primary', set('approved'));
   if (r.status !== 'rejected') btn('reject', '', set('rejected'));

@@ -55,6 +55,7 @@ const TXT = {
   notAdmin: ['관리자 계정이 아닙니다.', 'This account is not an admin.'],
   expired: ['로그인이 만료되었습니다. 다시 로그인해 주세요.', 'Session expired. Please sign in again.'],
   pending: ['승인 대기', 'Pending'], approved: ['공개 중', 'Approved'], rejected: ['거절됨', 'Rejected'],
+  edit: ['고치기', 'Edit'], saveEdit: ['저장', 'Save'], savedEdit: ['고쳤습니다.', 'Saved.'], cancel: ['취소', 'Cancel'],
   approve: ['승인', 'Approve'], reject: ['거절', 'Reject'], remove: ['삭제', 'Delete'], view: ['보기', 'View'],
   confirmDel: ['이 카드를 완전히 삭제할까요? 되돌릴 수 없습니다.', 'Delete this card permanently? This cannot be undone.'],
   nothing: ['카드가 없습니다.', 'No cards.'], actFail: ['처리하지 못했습니다.', 'Action failed.'],

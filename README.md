@@ -17,3 +17,26 @@ GPT가 만든 도형 설계(card.json)를 에픽세븐 PC 버전 프로필 카�
 - 게임에 자동으로 입력하는 도구입니다. 게임 운영정책을 확인하고 본인 책임으로 사용하세요.
 - 게임 업데이트로 편집 화면이 바뀌면 위치가 틀어질 수 있습니다.
 - 다른 사람에게는 처음 받은 ZIP을 그대로 전달하세요.
+
+---
+
+## English
+
+**Epic Seven Profile Card Auto-Placer (Windows PC)** takes a shape design (card.json) made by an AI such as ChatGPT and places it shape by shape in the profile card editor of the Epic Seven PC client. You save the card yourself.
+
+**Download:** [E7_ProfileCard_Windows_EN.zip](https://github.com/E7gear/e7-profilecard/releases/latest/download/E7_ProfileCard_Windows_EN.zip)
+
+1. Extract the ZIP and install Python if you don't have it.
+2. Run `01_setup.cmd`.
+3. In ChatGPT, attach `E7_ProfileCard_Kit_EN.zip` and a picture, paste `AI_PROMPT.txt`, and save the card.json you get into `my_cards`.
+4. Check the result in `viewer.html`.
+5. Set Windows display scale to 100% and the game resolution to 1280x720, then open a blank profile card.
+6. Run `02_connect.cmd`, then `03_place.cmd`, and choose your card.json.
+7. Check the first shape, place the rest, and save the card in the game yourself.
+
+See `00_README.txt` in the ZIP for details.
+
+**Notes**
+- This tool sends automated input to the game. Check the game's terms of service and use it at your own risk.
+- Screen positions were measured on the Korean PC client. If the global client's editor looks different, positions may be off; always test the first few shapes.
+- A game update may change the editor layout and shift positions.

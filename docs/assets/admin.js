@@ -1,0 +1,67 @@
+'use strict';
+const SKEY = 'e7pc-admin-session';
+let token = null, status = 'pending', rows = [];
+
+function session() {
+  const h = new URLSearchParams(location.hash.slice(1));
+  if (h.get('access_token')) {
+    const s = { token: h.get('access_token'), exp: (+h.get('expires_at') || Date.now() / 1000 + 3000) * 1000 };
+    sessionStorage.setItem(SKEY, JSON.stringify(s)); history.replaceState(null, '', location.pathname);
+  }
+  try { const s = JSON.parse(sessionStorage.getItem(SKEY)); if (s && s.exp > Date.now() + 30000) return s.token; } catch {}
+  sessionStorage.removeItem(SKEY); return null;
+}
+function signedOut(text) {
+  token = null; sessionStorage.removeItem(SKEY);
+  $('login').hidden = false; $('logout').hidden = true; $('tabs').hidden = true; $('list').replaceChildren();
+  $('who').textContent = text || ''; $('state').textContent = '';
+}
+async function call(path, opt = {}) {
+  try { return await api(path, { ...opt, token }); }
+  catch (e) { if (e.status === 401) signedOut(t('expired')); throw e; }
+}
+function row(r) {
+  const box = el('div', 'arow'), c = makeCanvas(96); draw(c, r.card);
+  const info = el('div');
+  info.append(el('b', '', r.title), el('div', 'muted', r.author + ' · ' + fmtDate(r.created_at) + ' · ' + r.shapes + ' ' + t('shapes')));
+  if (r.note) info.append(el('div', 'note', r.note));
+  const acts = el('div', 'acts');
+  const btn = (k, cls, fn) => { const b = el('button', 'btn ' + cls, t(k)); b.onclick = async () => { b.disabled = true; try { await fn(); } catch (e) { console.error(e); toast(t('actFail')); b.disabled = false; } }; acts.append(b); };
+  btn('view', '', async () => { openDetail(r, el('p', 'muted', 'id ' + r.id)); });
+  const set = s => async () => { await call(REST + '?id=eq.' + r.id, { method: 'PATCH', body: { status: s, reviewed_at: new Date().toISOString() }, prefer: 'return=minimal' }); box.remove(); };
+  if (r.status !== 'approved') btn('approve', 'primary', set('approved'));
+  if (r.status !== 'rejected') btn('reject', '', set('rejected'));
+  btn('remove', 'ghost', async () => { if (!confirm(t('confirmDel'))) return; await call(REST + '?id=eq.' + r.id, { method: 'DELETE', prefer: 'return=minimal' }); box.remove(); });
+  box.append(c, info, acts); return box;
+}
+async function list() {
+  $('state').textContent = t('loading'); $('list').replaceChildren();
+  try {
+    const order = status === 'pending' ? 'asc' : 'desc';
+    const [{ data }] = await Promise.all([call(REST + '?select=id,created_at,title,author,note,card,shapes,status&status=eq.' + status + '&order=created_at.' + order + '&limit=200'), ready]);
+    rows = data; $('list').replaceChildren(...rows.map(row));
+    $('state').textContent = rows.length ? '' : t('nothing');
+  } catch (e) { if (token) $('state').textContent = t('loadFail'); }
+}
+async function start() {
+  token = session();
+  if (!token) return signedOut('');
+  try {
+    const { data: user } = await call('/auth/v1/user');
+    const name = (user.user_metadata && (user.user_metadata.user_name || user.user_metadata.preferred_username)) || user.email || user.id;
+    const { data: isAdmin } = await call('/rest/v1/rpc/is_profile_card_admin', { method: 'POST', body: {} });
+    $('login').hidden = true; $('logout').hidden = false;
+    if (!isAdmin) { $('who').textContent = name + ' · ' + t('notAdmin') + ' (user id: ' + user.id + ')'; return; }
+    $('who').textContent = name; $('tabs').hidden = false; list();
+  } catch (e) { if (e.status !== 401) console.error(e); if (token) $('who').textContent = t('loadFail'); }
+}
+
+setupLang(() => { if (token && !$('tabs').hidden) list(); });
+$('login').onclick = () => {
+  location.href = CFG.url + '/auth/v1/authorize?provider=github&redirect_to=' + encodeURIComponent(location.origin + location.pathname);
+};
+$('logout').onclick = async () => { try { await api('/auth/v1/logout', { method: 'POST', token }); } catch {} signedOut(''); };
+for (const b of $('tabs').querySelectorAll('button')) b.onclick = () => {
+  status = b.dataset.s; for (const x of $('tabs').querySelectorAll('button')) x.setAttribute('aria-pressed', String(x === b)); list();
+};
+start();

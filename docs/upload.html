@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src https://eadfgrdofshzaigathoe.supabase.co; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Share a card · Epic Seven Profile Card Gallery</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+  <div><div class="eyebrow">Epic Seven · Profile Card</div><h1 data-t="upTitle"></h1></div>
+  <nav>
+    <a class="btn" href="./" data-t="navGallery"></a>
+    <a class="btn primary" href="upload.html" data-t="navUpload"></a>
+    <a class="btn" id="toolZip" href="#" data-t="navTool"></a>
+    <button class="btn ghost" id="lang" type="button"></button>
+  </nav>
+</header>
+<p class="lead" data-t="upLead"></p>
+<div class="panel up">
+  <div><canvas id="prev" width="504" height="744"></canvas><p class="muted" id="info"></p></div>
+  <div>
+    <input type="file" id="file" accept=".json,application/json" hidden>
+    <button class="btn dark" id="pick" type="button" data-t="pickFile"></button>
+    <label class="f" for="raw" data-t="orPaste"></label>
+    <textarea id="raw" rows="3" spellcheck="false"></textarea>
+    <button class="btn" id="checkBtn" type="button" data-t="check"></button>
+    <label class="f" for="title" data-t="fTitle"></label>
+    <input type="text" id="title" class="full" maxlength="60">
+    <label class="f" for="author" data-t="fAuthor"></label>
+    <input type="text" id="author" class="full" maxlength="30" autocomplete="nickname">
+    <label class="f" for="note" data-t="fNote"></label>
+    <textarea id="note" rows="3" maxlength="300"></textarea>
+    <div class="hp" aria-hidden="true"><input type="text" id="website" tabindex="-1" autocomplete="off"></div>
+    <label class="agree"><input type="checkbox" id="agree"><span data-t="agree"></span></label>
+    <p><button class="btn primary" id="send" type="button" data-t="submit"></button></p>
+    <p class="msg" id="msg" role="status"></p>
+    <p class="muted" data-t="rules"></p>
+  </div>
+</div>
+<footer><span data-t="site"></span> · <a href="https://github.com/E7gear/e7-profilecard" target="_blank" rel="noopener">GitHub</a> · Unofficial fan site. Epic Seven © Smilegate / Super Creative.</footer>
+</div>
+<script src="assets/data.js"></script>
+<script src="assets/core.js"></script>
+<script src="assets/upload.js"></script>
+</body>
+</html>

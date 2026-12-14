@@ -7,7 +7,7 @@ GPT가 만든 도형 설계(card.json)를 에픽세븐 PC 버전 프로필 카�
 ### 사용 순서 (자세한 내용은 압축 안의 `00_시작하기.txt`)
 1. 압축을 풀고 Python을 설치합니다(이미 있으면 건너뜀).
 2. `01_setup.cmd`를 실행합니다.
-3. ChatGPT에 `E7_ProfileCard_Kit.zip`과 그림을 첨부하고 `GPT_요청문.txt`를 붙여 넣어 card.json을 받습니다.
+3. ChatGPT에 `E7_ProfileCard_Kit.zip`과 그림을 첨부하고 `GPT_요청문.txt`를 붙여 넣어 card.json을 받은 뒤 `내_카드` 폴더에 저장합니다.
 4. `viewer.html`에서 완성 모습을 확인합니다.
 5. Windows 화면 배율 100%, 게임 해상도 1280×720으로 맞추고 빈 프로필 카드를 엽니다.
 6. `02_connect.cmd` → `03_place.cmd` 순서로 실행하고 card.json을 고릅니다.

@@ -23,7 +23,7 @@ const TXT = {
   noMatch: ['검색 결과가 없습니다.', 'No matching cards.'],
   more: ['더 보기', 'Load more'], loading: ['불러오는 중…', 'Loading…'],
   loadFail: ['카드를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.', 'Could not load cards. Please try again later.'],
-  shapes: ['도형', 'shapes'], by: ['만든 사람', 'by'],
+  shapes: ['도형', 'shapes'], texts: ['텍스트', 'texts'], by: ['만든 사람', 'by'],
   dlJson: ['card.json 받기', 'Download card.json'], copyJson: ['JSON 복사', 'Copy JSON'], copyLink: ['링크 복사', 'Copy link'],
   copied: ['복사했습니다.', 'Copied.'], play: ['자동 재생', 'Autoplay'], stop: ['멈춤', 'Stop'], close: ['닫기', 'Close'],
   howTitle: ['게임에 만들려면', 'To build it in the game'],
@@ -81,6 +81,23 @@ function setupLang(onChange) {
 
 // ---------- card format ----------
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const TFIELDS = ['text', 'x', 'y', 'size', 'rotation', 'color', 'opacity', 'bold'];
+const TFONT = 'Roboto,"Noto Sans KR","Malgun Gothic",sans-serif';
+const hangul = c => c >= '\uac00' && c <= '\ud7a3' || c >= '\u3131' && c <= '\u318e';
+function textOk(s) {
+  if (typeof s !== 'string' || !s.trim() || /[\u0000-\u001f\u007f-\u009f]/.test(s)) return false;
+  const a = [...s]; if (a.some(c => c.codePointAt(0) > 0xffff)) return false;
+  return a.length <= (a.some(hangul) && !a.every(hangul) ? 14 : 15);
+}
+// Game text layer, always drawn above the shapes. Returns null when it cannot be used.
+function fixText(x) {
+  if (!x || typeof x !== 'object' || !TFIELDS.every(k => Object.hasOwn(x, k)) || !textOk(x.text) || typeof x.color !== 'string'
+    || !DATA.palette.includes(x.color.toLowerCase()) || ![x.x, x.y, x.size, x.rotation, x.opacity].every(Number.isFinite)) return null;
+  let r = ((x.rotation % 360) + 360) % 360; if (r >= 359.9995) r = 0;
+  const op = Math.round(clamp(x.opacity, 0.01, 1) * 100);
+  return { text: x.text, x: clamp(x.x, 0, 1), y: clamp(x.y, 0, 1), size: Math.round(clamp(x.size, 20, 140)), rotation: r,
+    color: x.color.toLowerCase(), opacity: op >= 100 ? 1 : op / 100, bold: x.bold === true };
+}
 function readCard(text) {
   let p;
   try { p = typeof text === 'string' ? JSON.parse(text.replace(/^﻿/, '')) : text; } catch { throw Error(t('badJson')); }
@@ -102,8 +119,17 @@ function readCard(text) {
     for (const k of ['x', 'y', 'width', 'height', 'rotation', 'opacity']) if (Math.abs(o[k] - l[k]) > 1e-6) changed++;
     return o;
   });
+  const ts = p.texts ?? [];
+  if (!Array.isArray(ts) || ts.length > 20 || ts.length + layers.length > 130) throw Error(t('badFmt'));
+  const texts = ts.map((x, i) => {
+    const o = fixText(x); if (!o) throw Error(t('badFmt') + ' (T' + (i + 1) + ')');
+    for (const k of ['x', 'y', 'size', 'rotation', 'opacity']) if (Math.abs(o[k] - x[k]) > 1e-6) changed++;
+    return o;
+  });
   const name = typeof p.sourceName === 'string' ? p.sourceName.trim().slice(0, 60) : '';
-  return { card: { version: 1, application: 'epic-seven-profile-card-studio', canvas: { width: 210, height: 310 }, sourceName: name || 'card', options: OPTIONS, layers }, changed };
+  const card = { version: 1, application: 'epic-seven-profile-card-studio', canvas: { width: 210, height: 310 }, sourceName: name || 'card', options: OPTIONS, layers };
+  if (texts.length) card.texts = texts;
+  return { card, changed };
 }
 
 // ---------- drawing ----------
@@ -121,6 +147,13 @@ function draw(canvas, card, upto) {
   for (const l of card.layers.slice(0, n)) {
     g.save(); g.translate(l.x * cw, l.y * ch); g.rotate(l.rotation * Math.PI / 180); g.globalAlpha = l.opacity;
     const w = l.width * cw, h = l.height * ch; g.drawImage(tint(l.type, l.color), -w / 2, -h / 2, w, h); g.restore();
+  }
+  if (n < card.layers.length || !Array.isArray(card.texts)) return;
+  for (const raw of card.texts.slice(0, 20)) {
+    const x = fixText(raw); if (!x) continue;
+    g.save(); g.translate(x.x * cw, x.y * ch); g.rotate(x.rotation * Math.PI / 180); g.globalAlpha = x.opacity; g.fillStyle = x.color;
+    g.font = (x.bold ? 'bold ' : '') + (x.size * cw / W) + 'px ' + TFONT; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillText(x.text, 0, 0); g.restore();
   }
 }
 function makeCanvas(cssWidth) {
@@ -196,7 +229,7 @@ function openDetail(row, extra) {
     d.timer = setInterval(() => { k++; slide.value = k; show(k); if (k >= n) stop(); }, 90);
   };
   $('dtitle').textContent = row.title;
-  const meta = () => { $('dmeta').textContent = t('by') + ' ' + row.author + ' · ' + fmtDate(row.created_at) + ' · ' + n + ' ' + t('shapes') + (row.downloads != null ? ' · ' + t('dlCount', { n: row.downloads }) : ''); };
+  const meta = () => { $('dmeta').textContent = t('by') + ' ' + row.author + ' · ' + fmtDate(row.created_at) + ' · ' + n + ' ' + t('shapes') + (card.texts?.length ? ' · ' + card.texts.length + ' ' + t('texts') : '') + (row.downloads != null ? ' · ' + t('dlCount', { n: row.downloads }) : ''); };
   meta();
   $('dnote').textContent = row.note || ''; $('dnote').hidden = !row.note;
   const btns = $('dbtns'); btns.replaceChildren();

@@ -6,7 +6,7 @@ async function take(text) {
   try {
     const { card, changed } = readCard(text);
     await ready; current = card; draw($('prev'), card);
-    $('info').textContent = t('okFmt') + ' · ' + card.layers.length + ' ' + t('shapes') + (changed ? ' · ' + t('fixed', { n: changed }) : '');
+    $('info').textContent = t('okFmt') + ' · ' + card.layers.length + ' ' + t('shapes') + (card.texts ? ' · ' + card.texts.length + ' ' + t('texts') : '') + (changed ? ' · ' + t('fixed', { n: changed }) : '');
     if (!$('title').value.trim() && card.sourceName !== 'card') $('title').value = card.sourceName.slice(0, 60);
     msg('');
   } catch (e) {

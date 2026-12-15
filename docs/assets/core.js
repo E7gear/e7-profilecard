@@ -248,3 +248,17 @@ function openDetail(row, extra) {
   show(n);
   if (!d.open) d.showModal();
 }
+
+// Visitor count: one cookieless GoatCounter image hit (dashboard https://e7gear.goatcounter.com).
+// Path only (no ?card= query), referrer reduced to its origin, live site only, admin page not counted.
+(function countVisit() {
+  if (location.hostname !== 'e7gear.github.io' || /admin\.html$/.test(location.pathname)) return;
+  try {
+    const p = new URLSearchParams({ p: location.pathname, t: document.title || '' });
+    try { const r = new URL(document.referrer); if (r.hostname !== location.hostname) p.set('r', r.origin); } catch { /* no referrer */ }
+    if (screen && screen.width) p.set('s', String(screen.width));
+    p.set('rnd', String(Math.random()).slice(2, 10));
+    const img = new Image(); img.referrerPolicy = 'no-referrer';
+    img.src = 'https://e7gear.goatcounter.com/count?' + p;
+  } catch { /* counting must never break the page */ }
+})();

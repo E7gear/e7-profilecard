@@ -40,7 +40,7 @@ svg{flex:none}
 .top .wrap{display:flex;align-items:center;gap:20px;min-height:68px;position:relative}
 .brand{display:flex;align-items:center;gap:10px;color:var(--ink);text-decoration:none}
 .brand:hover{color:var(--ink)}
-.brand-mark{width:34px;height:34px;border-radius:9px;background:var(--accent);display:flex;align-items:center;justify-content:center;flex:none}
+.brand-mark{width:36px;height:36px;flex:none;display:block}
 .brand-name{display:flex;flex-direction:column;line-height:1.15}
 .brand-name b{font:600 23px/1.1 var(--latin)}
 .brand-name span{font:500 14px/1.2 var(--latin);letter-spacing:.16em;color:var(--muted)}

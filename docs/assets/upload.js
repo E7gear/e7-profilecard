@@ -1,16 +1,27 @@
 'use strict';
 let current = null;
 
+// Step bar: 1 file, 2 details, 3 sent.
+function step(k, finished) {
+  [...$('stepsBar').children].forEach((li, i) => {
+    li.toggleAttribute('aria-current', false);
+    li.classList.toggle('done', i < k - 1 || (finished && i === k - 1));
+    if (i === k - 1 && !finished) li.setAttribute('aria-current', 'step');
+  });
+}
 function msg(text, kind) { $('msg').textContent = text || ''; $('msg').className = 'msg' + (kind ? ' ' + kind : ''); }
 async function take(text) {
   try {
     const { card, changed } = readCard(text);
     await ready; current = card; draw($('prev'), card);
-    $('info').textContent = t('okFmt') + ' · ' + card.layers.length + ' ' + t('shapes') + (card.texts ? ' · ' + card.texts.length + ' ' + t('texts') : '') + (changed ? ' · ' + t('fixed', { n: changed }) : '');
+    const li = (k, v, cls) => { const x = el('li', cls || '', t(k, v)); return x; };
+    $('info').replaceChildren(li('okFmt'), li('okLayers', { n: card.layers.length }), li('okColors'),
+      card.texts ? li('textN', { n: card.texts.length }) : li('noText', null, 'note'), ...(changed ? [li('fixed', { n: changed }, 'fix')] : []));
+    step(2);
     if (!$('title').value.trim() && card.sourceName !== 'card') $('title').value = card.sourceName.slice(0, 60);
     msg('');
   } catch (e) {
-    current = null; $('info').textContent = ''; $('prev').getContext('2d').clearRect(0, 0, 9999, 9999);
+    current = null; $('info').replaceChildren(); step(1); $('prev').getContext('2d').clearRect(0, 0, 9999, 9999);
     msg(e.message, 'err');
   }
 }
@@ -26,8 +37,8 @@ async function send() {
     await api(REST, { method: 'POST', body: { title: title.slice(0, 60), author: author.slice(0, 30), note: note.slice(0, 300), card: current }, prefer: 'return=minimal' });
     localStorage.setItem('e7pc-last-submit', String(Date.now()));
     localStorage.setItem('e7pc-author', author);
-    msg(t('sent'), 'ok');
-    current = null; $('raw').value = ''; $('title').value = ''; $('note').value = ''; $('agree').checked = false; $('info').textContent = '';
+    msg(t('sent'), 'ok'); step(3, true);
+    current = null; $('raw').value = ''; $('title').value = ''; $('note').value = ''; $('agree').checked = false; $('info').replaceChildren();
     $('prev').getContext('2d').clearRect(0, 0, 9999, 9999);
   } catch (e) {
     console.error(e); msg(/queue full/.test(e.message) ? t('full') : t('sendFail'), 'err');

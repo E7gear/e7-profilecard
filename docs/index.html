@@ -3,35 +3,86 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: blob: https://e7gear.goatcounter.com; connect-src https://eadfgrdofshzaigathoe.supabase.co; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://e7gear.goatcounter.com; connect-src https://eadfgrdofshzaigathoe.supabase.co; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<title>Epic Seven Profile Card Gallery</title>
-<meta name="description" content="에픽세븐 프로필 카드 공유 갤러리 · Share and download Epic Seven profile card designs">
-<link rel="stylesheet" href="assets/style.css?v=2a98481450">
+<meta name="description" content="에픽세븐 프로필 카드 설계를 모으고 나누는 갤러리 · Epic Seven profile card designs">
+<title>Profile Card Gallery · Epic Seven</title>
+<meta name="color-scheme" content="light dark">
+<script src="assets/theme.js?v=d5820c40e1"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hahmlet:wght@400;600;700&amp;family=Noto+Sans+KR:wght@400;500;700&amp;family=Cormorant+Garamond:wght@500;600&amp;display=swap">
+<link rel="stylesheet" href="assets/style.css?v=21909c23c4">
 </head>
 <body>
-<div class="wrap">
 <header class="top">
-  <div><div class="eyebrow">Epic Seven · Profile Card</div><h1 data-t="site"></h1></div>
-  <nav>
-    <a class="btn" href="./" data-t="navGallery"></a>
-    <a class="btn primary" href="upload.html" data-t="navUpload"></a>
-    <a class="btn" id="toolZip" href="#" data-t="navTool"></a>
-    <button class="btn ghost" id="lang" type="button"></button>
-  </nav>
+  <div class="wrap">
+    <a class="brand" href="./">
+      <span class="brand-mark"><svg width="18" height="18" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M12 2C12.8 9 15 11.2 22 12C15 12.8 12.8 15 12 22C11.2 15 9 12.8 2 12C9 11.2 11.2 9 12 2Z"/></svg></span>
+      <span class="brand-name"><b>Profile Card Gallery</b><span>EPIC SEVEN · FAN ARCHIVE</span></span>
+    </a>
+    <nav class="mainnav" data-aria="mainMenu">
+      <a href="./" data-t="navGallery" aria-current="page"></a>
+      <a href="upload.html" data-t="navUpload"></a>
+      <a href="./#process" data-t="navGuide"></a>
+    </nav>
+    <div class="top-tools">
+      <button class="icon-btn" id="theme" type="button"><svg class="theme-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg><svg class="theme-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg></button>
+      <button class="btn ghost" id="lang" type="button"></button>
+      <a class="btn dark dl-app" id="toolZip" href="#"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span>Windows<span class="dl-text" data-t="navToolRest"></span></span></a>
+      <details class="menu">
+        <summary class="icon-btn" data-aria="menu"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></summary>
+        <div class="menu-panel">
+          <a href="./" data-t="navGallery" aria-current="page"></a>
+          <a href="upload.html" data-t="navUpload"></a>
+          <a href="./#process" data-t="navGuide"></a>
+          <a class="toolZip2" href="#" data-t="navTool"></a>
+          <button class="lang2" type="button"></button>
+        </div>
+      </details>
+    </div>
+  </div>
 </header>
-<p class="lead" data-t="lead"></p>
-<div class="tools">
-  <input type="search" id="q" data-ph="search" aria-label="search">
-  <select id="order" aria-label="order"><option value="new" data-t="newest"></option><option value="pop" data-t="popular"></option><option value="old" data-t="oldest"></option></select>
-</div>
-<div class="grid" id="grid"></div>
-<p class="state" id="state"></p>
-<div class="center"><button class="btn" id="more" data-t="more" hidden></button></div>
-<footer><span data-t="site"></span> · <a href="https://github.com/E7gear/e7-profilecard" target="_blank" rel="noopener">GitHub</a> · Unofficial fan site. Epic Seven © Smilegate / Super Creative.</footer>
-</div>
+<main>
+<section class="wrap hero" id="hero">
+  <div>
+    <div class="eyebrow">Epic Seven · Profile Card</div>
+    <h1 data-t="heroTitle"></h1>
+    <p class="lead" data-t="lead"></p>
+    <div class="hero-cta"><a class="btn primary big" href="#works" data-t="seeWorks"></a><a class="btn big" href="upload.html" data-t="navUpload"></a></div>
+  </div>
+  <figure id="feature" hidden>
+    <div class="stack" id="stack"></div>
+    <figcaption><b data-t="featured"></b><span id="featCap"></span></figcaption>
+  </figure>
+</section>
+<section class="wrap works" id="works">
+  <div class="works-head"><h2 data-t="works"></h2><span id="count"></span></div>
+  <div class="tools">
+    <label class="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input type="search" id="q" data-ph="search" data-aria="search"></label>
+    <div class="chips" id="chips" role="group" data-aria="filter">
+      <button type="button" data-f="all" data-t="fAll" aria-pressed="true"></button>
+      <button type="button" data-f="text" data-t="fText" aria-pressed="false"></button>
+      <button type="button" data-f="small" data-t="fSmall" aria-pressed="false"></button>
+    </div>
+    <select id="order" data-aria="order"><option value="new" data-t="newest"></option><option value="pop" data-t="popular"></option><option value="old" data-t="oldest"></option></select>
+  </div>
+  <div class="grid" id="grid"></div>
+  <div class="state" id="state" role="status"></div>
+  <div class="center"><button class="btn big" id="more" data-t="more" hidden></button></div>
+</section>
+<section class="process" id="process">
+  <div class="wrap steps">
+    <div><div class="eyebrow">Process</div><h2 data-t="procTitle"></h2></div>
+    <div><i>01</i><b data-t="p1t"></b><p data-t="p1"></p></div>
+    <div><i>02</i><b data-t="p2t"></b><p data-t="p2"></p></div>
+    <div><i>03</i><b data-t="p3t"></b><p data-t="p3"></p></div>
+  </div>
+</section>
+</main>
+<footer class="wrap"><span>Profile Card Gallery · <a href="https://github.com/E7gear/e7-profilecard" target="_blank" rel="noopener">GitHub</a></span><span data-t="unofficial"></span></footer>
 <script src="assets/data.js?v=6ff09baabc"></script>
-<script src="assets/core.js?v=72fbd4e8ee"></script>
-<script src="assets/gallery.js?v=adb9ed8014"></script>
+<script src="assets/core.js?v=c750371a7f"></script>
+<script src="assets/gallery.js?v=36d85e61a4"></script>
 </body>
 </html>

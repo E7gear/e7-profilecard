@@ -57,7 +57,7 @@ See `00_README.txt` in the ZIP for details.
 
 **Notes**
 - This tool sends automated input to the game. Check the game's terms of service and use it at your own risk.
-- Screen positions were measured on the Korean PC client. If the global client's editor looks different, positions may be off; always test the first few shapes.
+- Tested on the global server (STOVE PC client). Always check the first shape before placing the rest.
 - A game update may change the editor layout and shift positions.
 
 ### License

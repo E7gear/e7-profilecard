@@ -55,21 +55,6 @@ async function load(reset) {
     console.error(e); $('grid').replaceChildren(); setState('fail');
   }
 }
-// Hero: the three most downloaded works, the top one in front.
-async function feature() {
-  try {
-    const [{ data }] = await Promise.all([api(REST + '?select=' + COLS + '&status=eq.approved&order=downloads.desc,created_at.desc&limit=3'), ready]);
-    if (!data || data.length < 1) return;
-    const pick = [data[1] || data[0], data[2] || data[1] || data[0], data[0]];
-    const cs = pick.map((r, i) => { const c = makeCanvas(i === 2 ? 260 : 190); draw(c, r.card); return c; });
-    cs[0].setAttribute('aria-hidden', 'true'); cs[1].setAttribute('aria-hidden', 'true');
-    cs[2].setAttribute('role', 'img'); cs[2].setAttribute('aria-label', data[0].title);
-    cs[2].onclick = () => { history.replaceState(null, '', '#card=' + data[0].id); openDetail(data[0]); };
-    $('stack').replaceChildren(...cs);
-    $('featCap').textContent = data[0].title + ' — ' + data[0].author;
-    $('feature').hidden = false;
-  } catch (e) { console.warn(e); }
-}
 async function openFromHash() {
   const m = location.hash.match(/^#card=([0-9a-f-]{36})$/i); if (!m) return;
   try {
@@ -93,4 +78,4 @@ for (const b of $('chips').querySelectorAll('button')) b.onclick = () => {
 document.addEventListener('card-downloads', e => { const s = small.get(e.detail.id); if (s) subline(e.detail, s); });
 $('more').onclick = () => load(false);
 window.addEventListener('hashchange', openFromHash);
-load(true); feature(); openFromHash();
+load(true); openFromHash();

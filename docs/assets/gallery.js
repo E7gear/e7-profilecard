@@ -1,16 +1,14 @@
 'use strict';
 const PAGE = 24, COLS = 'id,created_at,title,author,note,card,shapes,downloads', small = new Map();
-let rows = [], offset = 0, total = 0, seq = 0, filter = 'all', lastState = null;
+let rows = [], offset = 0, total = 0, seq = 0, order = 'new', lastState = null;
 
 function query() {
   const q = $('q').value.trim().replace(/[,()*%\\.:"']/g, ' ').trim();
   // desc/asc are the values older cached pages still send
-  const order = { new: 'created_at.desc', desc: 'created_at.desc', old: 'created_at.asc', asc: 'created_at.asc', pop: 'downloads.desc,created_at.desc' }[$('order').value] || 'created_at.desc';
-  let p = REST + '?select=' + COLS + '&status=eq.approved&order=' + order + ',id.asc'
+  const sort = { new: 'created_at.desc', desc: 'created_at.desc', old: 'created_at.asc', asc: 'created_at.asc', pop: 'downloads.desc,created_at.desc' }[order] || 'created_at.desc';
+  let p = REST + '?select=' + COLS + '&status=eq.approved&order=' + sort + ',id.asc'
     + '&limit=' + PAGE + '&offset=' + offset;
   if (q) p += '&or=' + encodeURIComponent('(title.ilike.*' + q + '*,author.ilike.*' + q + '*)');
-  if (filter === 'text') p += '&card-%3Etexts=not.is.null';
-  if (filter === 'small') p += '&shapes=lte.100';
   return p;
 }
 function subline(row, s) {
@@ -48,7 +46,7 @@ async function load(reset) {
     for (const r of data) { rows.push(r); $('grid').append(tile(r)); }
     offset += data.length;
     $('count').textContent = t('count', { n: total });
-    setState(rows.length ? null : ($('q').value.trim() || filter !== 'all' ? 'noMatch' : 'empty'));
+    setState(rows.length ? null : ($('q').value.trim() ? 'noMatch' : 'empty'));
     $('more').hidden = offset >= total;
   } catch (e) {
     if (my !== seq) return;
@@ -71,9 +69,8 @@ setupLang(() => {
 });
 let timer;
 $('q').addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(() => load(true), 350); });
-$('order').onchange = () => load(true);
 for (const b of $('chips').querySelectorAll('button')) b.onclick = () => {
-  filter = b.dataset.f; for (const x of $('chips').querySelectorAll('button')) x.setAttribute('aria-pressed', String(x === b)); load(true);
+  order = b.dataset.o; for (const x of $('chips').querySelectorAll('button')) x.setAttribute('aria-pressed', String(x === b)); load(true);
 };
 document.addEventListener('card-downloads', e => { const s = small.get(e.detail.id); if (s) subline(e.detail, s); });
 $('more').onclick = () => load(false);

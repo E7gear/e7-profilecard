@@ -5,8 +5,9 @@ const CFG = {
   key: 'sb_publishable_L2yOJSl2cs1zX6Z_g3jVmg_60zM4-Ee',
   table: 'profile_cards',
   tool: 'https://github.com/E7gear/e7-profilecard',
-  zipKo: 'https://github.com/E7gear/e7-profilecard/releases/latest/download/E7_ProfileCard_Windows.zip',
-  zipEn: 'https://github.com/E7gear/e7-profilecard/releases/latest/download/E7_ProfileCard_Windows_EN.zip',
+  // One Windows program for both languages (E7ProfileCard.exe).
+  zipKo: 'https://github.com/E7gear/e7-profilecard/releases/latest/download/E7ProfileCard-Windows.zip',
+  zipEn: 'https://github.com/E7gear/e7-profilecard/releases/latest/download/E7ProfileCard-Windows.zip',
 };
 const W = 378, H = 558, FIELDS = ['type', 'x', 'y', 'width', 'height', 'rotation', 'color', 'opacity'];
 const OPTIONS = { maxLayers: 130, nativeShapes: true, nativeScaleDimensions: { width: 378, height: 558 }, minSizePixels: 10 };
@@ -39,8 +40,8 @@ const TXT = {
   layerNums: ['중심 {x}, {y} · {w} × {h} · 회전 {a}° · 불투명도 {o}%', 'center {x}, {y} · {w} × {h} · {a}° · opacity {o}%'],
   textsTop: ['마지막에 텍스트 {n}개가 맨 위에 올라갑니다.', '{n} text layers go on top at the end.'],
   howTitle: ['게임에 옮기는 방법', 'Building it in the game'],
-  how: ['설계 파일을 받아 Windows 도구의 내_카드 폴더에 넣고 03_place.cmd로 올리세요. 받은 설계는 editor.html에서 고칠 수도 있습니다. 직접 따라 그릴 때는 레이어 1부터 도형과 색을 고른 뒤 불투명도, 각도, 크기, 중심 순으로 맞추세요. 좌표는 카드 왼쪽 위가 기준입니다.',
-        'Download the design, put it in the Windows tool\'s my_cards folder and place it with 03_place.cmd. You can also edit it in editor.html. To copy it by hand, go from layer 1: pick the shape and color, then set opacity, angle, size and center. Coordinates start at the card\'s top left.'],
+  how: ['Windows 도구(E7ProfileCard.exe)의 갤러리에서 이 작품을 바로 가져오거나, 설계 파일을 받아 내_카드 폴더에 넣은 뒤 [게임에 올리기]로 올리세요. 가져온 설계는 도구의 편집기에서 고칠 수도 있습니다. 직접 따라 그릴 때는 레이어 1부터 도형과 색을 고른 뒤 불투명도, 각도, 크기, 중심 순으로 맞추세요. 좌표는 카드 왼쪽 위가 기준입니다.',
+        'Import this work from the gallery tab of the Windows tool (E7ProfileCard.exe), or download the design into its my_cards folder, then use [Place in the game]. You can also edit it in the tool\'s editor. To copy it by hand, go from layer 1: pick the shape and color, then set opacity, angle, size and center. Coordinates start at the card\'s top left.'],
   toolLink: ['Windows 도구 받기 →', 'Get the Windows tool →'],
   notFound: ['작품을 찾을 수 없습니다. 내려갔거나 아직 확인 전일 수 있습니다.', 'Work not found. It may have been removed or is not reviewed yet.'],
   // upload

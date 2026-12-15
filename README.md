@@ -15,7 +15,7 @@ GPT가 만든 도형 설계(card.json)를 에픽세븐 PC 버전 프로필 카�
 1. 압축을 풀고 Python을 설치합니다(이미 있으면 건너뜀).
 2. `01_setup.cmd`를 실행합니다.
 3. ChatGPT에 `E7_ProfileCard_Kit.zip`과 그림을 첨부하고 `GPT_요청문.txt`를 붙여 넣어 card.json을 받은 뒤 `내_카드` 폴더에 저장합니다.
-4. `viewer.html`에서 완성 모습을 확인합니다. AI 대신 `editor.html`에서 직접 만들 수도 있습니다.
+4. `viewer.html`에서 완성 모습을 확인합니다. AI 대신 `editor.html`에서 직접 만들 수도 있습니다. 글자나 특수문자(★♥ 등)를 텍스트로 넣을 수도 있습니다(최대 20개).
 5. Windows 화면 배율 100%로 맞추고, 게임을 창 모드로 켜서 빈 프로필 카드를 엽니다. 창 크기는 `03_place.cmd`가 1280×720으로 자동으로 맞춥니다.
 6. `02_connect.cmd` → `03_place.cmd` 순서로 실행하고 card.json을 고릅니다.
 7. 첫 도형을 확인한 뒤 나머지를 올리고, 게임에서 직접 저장합니다.
@@ -48,7 +48,7 @@ GPT가 만든 도형 설계(card.json)를 에픽세븐 PC 버전 프로필 카�
 1. Extract the ZIP and install Python if you don't have it.
 2. Run `01_setup.cmd`.
 3. In ChatGPT, attach `E7_ProfileCard_Kit_EN.zip` and a picture, paste `AI_PROMPT.txt`, and save the card.json you get into `my_cards`.
-4. Check the result in `viewer.html`. You can also build a card yourself in `editor.html`.
+4. Check the result in `viewer.html`. You can also build a card yourself in `editor.html`. You can also add letters or symbols (★♥ etc.) as text (up to 20).
 5. Set Windows display scale to 100%, run the game in windowed mode and open a blank profile card. `03_place.cmd` resizes the window to 1280x720 automatically.
 6. Run `02_connect.cmd`, then `03_place.cmd`, and choose your card.json.
 7. Check the first shape, place the rest, and save the card in the game yourself.

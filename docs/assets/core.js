@@ -339,7 +339,7 @@ function openDetail(row, extra) {
   $('dlo').textContent = t('layerOrder');
   const btns = $('dbtns'); btns.replaceChildren();
   const b1 = el('button', 'btn primary big', t('dlJson')); b1.type = 'button';
-  b1.onclick = () => { saveJson(card, row.title); if (!extra) countDownload(row).then(meta); };
+  b1.onclick = () => { saveJson({ ...card, sourceName: String(row.title || card.sourceName || 'card').slice(0, 60) }, row.title); if (!extra) countDownload(row).then(meta); };
   const b2 = el('button', 'btn big', t('copyJson')); b2.type = 'button';
   b2.onclick = async () => { await copyText(JSON.stringify(card)); toast(t('copied')); if (!extra) countDownload(row).then(meta); };
   btns.append(b1, b2);

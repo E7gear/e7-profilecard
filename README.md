@@ -22,6 +22,7 @@ GPT가 만든 도형 설계(card.json)를 에픽세븐 PC 버전 프로필 카�
 
 ### 주의
 - 게임에 자동으로 입력하는 도구입니다. 게임 운영정책을 확인하고 본인 책임으로 사용하세요.
+- 선정적이거나 다른 사람의 권리를 침해하는 카드를 만들거나 게임에 올리는 데 사용하지 마세요. 갤러리에 등록하지 않고 직접 게임에 올린 카드는 운영자가 확인하거나 관리할 수 없으며, 그 내용과 결과(게임 제재 포함)는 이용자 책임입니다. 갤러리는 [이용약관](https://e7gear.github.io/e7-profilecard/terms.html)에 따라 선정적인 카드를 공개하지 않습니다.
 - 게임 업데이트로 편집 화면이 바뀌면 위치가 틀어질 수 있습니다.
 - 다른 사람에게는 처음 받은 ZIP을 그대로 전달하세요.
 
@@ -57,6 +58,7 @@ See `00_README.txt` in the ZIP for details.
 
 **Notes**
 - This tool sends automated input to the game. Check the game's terms of service and use it at your own risk.
+- Do not use it to make or upload cards that are sexual or infringe other people's rights. Cards you put in the game without submitting them to the gallery cannot be reviewed by the operator; their content and consequences, including game sanctions, are your responsibility. Under the [terms of use](https://e7gear.github.io/e7-profilecard/terms.html), the gallery does not publish sexual cards.
 - Tested on the global server (STOVE PC client). Always check the first shape before placing the rest.
 - A game update may change the editor layout and shift positions.
 

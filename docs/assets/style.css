@@ -177,6 +177,7 @@ textarea{width:100%;resize:vertical;line-height:1.6}
 .msg.err{color:var(--err)}.msg.ok{color:var(--ok)}
 .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
 .rules{font-size:13px;margin-top:20px}
+.nsfw{font-size:13px;margin:20px 0 -8px;line-height:1.6}
 
 /* admin */
 .admin-badge{display:inline-block;margin-left:10px;padding:2px 10px;border-radius:999px;background:var(--accent);color:#fff;font:700 12px/1.8 var(--sans);vertical-align:middle;letter-spacing:.04em}

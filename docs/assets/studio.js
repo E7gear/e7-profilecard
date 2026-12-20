@@ -16,7 +16,8 @@ async function storage(method, path, blob) {
 }
 
 function profile() {
-  $('myBadge').replaceChildren(avatar(mine, 40), badge(mine));
+  $('myBadge').replaceChildren(avatar(mine, 40), badge(mine), methodChip(mine.method));
+  for (const r of document.querySelectorAll('input[name=method]')) r.checked = r.value === mine.method;
   $('dname').value = mine.display_name; $('bio').value = mine.bio; $('open').checked = mine.open;
   $('myPage').href = 'artist.html?id=' + encodeURIComponent(mine.user_id);
   $('hiddenNote').hidden = !mine.hidden;
@@ -99,8 +100,10 @@ $('refresh').onclick = async () => {
   try { mine = await arpc('commission_register'); profile(); toast(t('cmRefreshed')); } catch (e) { console.error(e); toast(t('cmActFail')); }
 };
 $('save').onclick = async () => {
-  const body = { display_name: $('dname').value.trim().slice(0, 30), bio: $('bio').value.trim().slice(0, 1500), open: $('open').checked };
+  const m = document.querySelector('input[name=method]:checked');
+  const body = { display_name: $('dname').value.trim().slice(0, 30), bio: $('bio').value.trim().slice(0, 1500), open: $('open').checked, method: m ? m.value : null };
   if (!body.display_name) return toast(t('cmNeed'));
+  if (body.open && !body.method) return toast(t('cmNeedMethod'));
   $('save').disabled = true;
   try {
     const { data } = await acall('/rest/v1/commission_artists?user_id=eq.' + mine.user_id, { method: 'PATCH', body, prefer: 'return=representation' });

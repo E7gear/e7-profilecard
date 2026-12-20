@@ -61,7 +61,7 @@ function artistRow(a) {
   const info = el('div'), name = el('b', '', a.display_name + ' ');
   if (a.hidden) name.append(el('span', 'cm-status st-declined', t('cmHiddenTag')));
   info.append(name, el('div', 'cm-meta'), el('div', 'muted', t('cmAdminRow', { w: a.works, r: a.requests, d: fmtDate(a.created_at) })));
-  info.children[1].append(badge(a), statusChip(a.open ? 'open' : 'closed')); info.children[1].lastChild.textContent = t(a.open ? 'cmOpen' : 'cmClosed');
+  info.children[1].append(badge(a), methodChip(a.method), statusChip(a.open ? 'open' : 'closed')); info.children[1].lastChild.textContent = t(a.open ? 'cmOpen' : 'cmClosed');
   if (a.bio) info.append(el('div', 'note', a.bio.slice(0, 300)));
   const acts = el('div', 'acts');
   const view = el('a', 'btn', t('view')); view.href = 'artist.html?id=' + encodeURIComponent(a.user_id); view.target = '_blank'; view.rel = 'noopener';

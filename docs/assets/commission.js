@@ -10,6 +10,17 @@ Object.assign(TXT, {
   cmArtists: ['작가', 'Artists'], cmArtistsN: ['{n}명', '{n} artists'],
   cmNoArtists: ['아직 등록한 작가가 없습니다', 'No artists yet'], cmNoArtistsSub: ['디스코드로 로그인해 첫 작가가 되어 주세요.', 'Sign in with Discord to be the first.'],
   cmOpen: ['의뢰 받는 중', 'Open'], cmClosed: ['쉬는 중', 'Closed'],
+  m_hand: ['직접 그림', 'Hand-made'], m_ai: ['AI 제작', 'AI-made'],
+  m_handHelp: ['AI 없이 직접 손으로 제작하는 작가입니다.', 'Makes work by hand, without AI.'],
+  m_aiHelp: ['제작에 AI를 사용하는 작가입니다.', 'Uses AI in their work.'],
+  cmAll: ['전체', 'All'], cmFilter: ['제작 방식', 'How they make it'],
+  fMethod: ['제작 방식', 'How you make your work'],
+  fMethodHelp: ['AI를 일부라도 쓰면 "AI 제작"을 골라 주세요. 의뢰자가 작가를 고를 때 보이며, 사실과 다르게 표시하면 숨김 처리될 수 있습니다.', 'If you use AI at all, choose "AI-made". Requesters see this; false labels can get you hidden.'],
+  fMethodHand: ['직접 그림 — AI 없이 손으로 제작', 'Hand-made — no AI'],
+  fMethodAi: ['AI 제작 — 제작 과정에 AI 사용', 'AI-made — AI used in the process'],
+  cmNeedMethod: ['"의뢰 받는 중"을 켜려면 제작 방식을 먼저 골라 주세요.', 'Choose how you make your work before opening for requests.'],
+  cmNoMethod: ['제작 방식 미선택', 'Method not set'],
+  cmNoMatchArtists: ['해당하는 작가가 없습니다', 'No matching artists'],
   cmVerified: ['디스코드 인증', 'Discord verified'],
   cmBadgeHelp: ['디스코드 아이디는 작가가 직접 고칠 수 없고, 디스코드 로그인으로만 정해집니다. 디스코드에서 같은 아이디인지 확인해 보세요.', 'The Discord name cannot be edited by the artist; it comes only from their Discord sign-in. Check it matches on Discord.'],
   cmDiscordProfile: ['디스코드 프로필 열기', 'Open Discord profile'],
@@ -94,7 +105,7 @@ Object.assign(TXT, {
   cmAdminRow: ['작품 {w} · 의뢰 {r} · {d} 등록', '{w} works · {r} requests · joined {d}'], cmHiddenTag: ['숨김', 'Hidden'],
   // terms
   tm11h: ['10. 커미션', '10. Commissions'],
-  tm11: ['커미션 창구는 작가와 의뢰자를 이어 주는 공간만 제공합니다. 작가는 디스코드 계정으로 로그인해야 등록할 수 있고, 작가 이름 옆의 디스코드 아이디는 로그인 정보에서만 가져오므로 작가가 직접 바꿀 수 없습니다. 의뢰의 수락, 작업 내용과 그 밖의 약속은 작가와 의뢰자 사이의 일입니다. 운영자는 그 약속의 당사자가 아니며 이행이나 결과를 보증하거나 책임지지 않습니다. 대화에서 주고받은 외부 링크도 마찬가지입니다. 의뢰에 올리는 참고 이미지와 작가의 작품에도 2·3·4조가 똑같이 적용됩니다. 대화와 첨부 이미지는 사이트에서 의뢰자와 해당 작가만 볼 수 있고, 거절·취소·완료된 의뢰는 30일 뒤 대화와 이미지까지 지워집니다. 운영자는 신고된 작가를 숨길 수 있습니다.', 'The commission desk only connects artists and requesters. Artists must sign in with Discord to register, and the Discord name next to an artist comes only from that sign-in, so artists cannot change it. Accepting a request, the work itself and any other arrangement are between the artist and the requester. The operator is not a party to those arrangements and does not guarantee or take responsibility for them or their results, including external links exchanged in chat. Sections 2, 3 and 4 apply equally to reference images and artists’ works. Chats and attached images are visible on the site only to the requester and that artist, and declined, cancelled or completed requests are deleted with their chat and images 30 days later. The operator may hide reported artists.'],
+  tm11: ['커미션 창구는 작가와 의뢰자를 이어 주는 공간만 제공합니다. 작가는 디스코드 계정으로 로그인해야 등록할 수 있고, 작가 이름 옆의 디스코드 아이디는 로그인 정보에서만 가져오므로 작가가 직접 바꿀 수 없습니다. 의뢰의 수락, 작업 내용과 그 밖의 약속은 작가와 의뢰자 사이의 일입니다. 운영자는 그 약속의 당사자가 아니며 이행이나 결과를 보증하거나 책임지지 않습니다. 대화에서 주고받은 외부 링크도 마찬가지입니다. 작가는 제작 방식(직접 그림 또는 AI 제작)을 사실대로 표시해야 하며, 제작 과정에 AI를 일부라도 쓰면 AI 제작으로 표시합니다. 사실과 다르게 표시한 작가는 숨길 수 있습니다. 의뢰에 올리는 참고 이미지와 작가의 작품에도 2·3·4조가 똑같이 적용됩니다. 대화와 첨부 이미지는 사이트에서 의뢰자와 해당 작가만 볼 수 있고, 거절·취소·완료된 의뢰는 30일 뒤 대화와 이미지까지 지워집니다. 운영자는 신고된 작가를 숨길 수 있습니다.', 'The commission desk only connects artists and requesters. Artists must sign in with Discord to register, and the Discord name next to an artist comes only from that sign-in, so artists cannot change it. Accepting a request, the work itself and any other arrangement are between the artist and the requester. The operator is not a party to those arrangements and does not guarantee or take responsibility for them or their results, including external links exchanged in chat. Artists must label how they make their work truthfully (hand-made or AI-made); any use of AI in the process means AI-made, and artists with false labels may be hidden. Sections 2, 3 and 4 apply equally to reference images and artists’ works. Chats and attached images are visible on the site only to the requester and that artist, and declined, cancelled or completed requests are deleted with their chat and images 30 days later. The operator may hide reported artists.'],
 });
 // Terms: the commission section is 10, so changes become 11; privacy mentions what commissions store.
 TXT.tm10h = ['11. 약관 변경', '11. Changes'];
@@ -146,6 +157,11 @@ function avatar(a, size) {
     box.append(img);
   } else box.append(el('span', '', (a.display_name || '?').slice(0, 1)));
   return box;
+}
+function methodChip(m) {
+  const c = el('span', 'cm-method m-' + (m || 'none'), m ? t('m_' + m) : t('cmNoMethod'));
+  if (m) c.title = t('m_' + m + 'Help');
+  return c;
 }
 function statusChip(st) { const s = el('span', 'cm-status st-' + st, t('st_' + st)); return s; }
 

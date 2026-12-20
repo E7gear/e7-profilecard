@@ -10,7 +10,7 @@ function show() {
   $('ava').replaceChildren(avatar(a, 96));
   $('name').textContent = a.display_name;
   const chip = statusChip(a.open ? 'open' : 'closed'); chip.textContent = t(a.open ? 'cmOpen' : 'cmClosed');
-  $('meta').replaceChildren(badge(a, true), chip);
+  $('meta').replaceChildren(badge(a, true), methodChip(a.method), chip);
   linkify($('bio'), a.bio); $('bioSec').hidden = !a.bio;
   $('works').replaceChildren(...works.map(w => {
     const b = el('button', 'cm-work'); b.type = 'button';
@@ -68,7 +68,7 @@ async function load() {
   try {
     if (!/^[0-9a-f-]{36}$/.test(ID)) throw Object.assign(Error('bad id'), { status: 404 });
     const [{ data: a }, { data: w }] = await Promise.all([
-      api('/rest/v1/commission_artists?select=user_id,display_name,discord_name,discord_id,discord_avatar,open,bio&user_id=eq.' + ID),
+      api('/rest/v1/commission_artists?select=user_id,display_name,discord_name,discord_id,discord_avatar,open,method,bio&user_id=eq.' + ID),
       api('/rest/v1/commission_works?select=id,path,caption&artist_id=eq.' + ID + '&order=created_at.desc'),
     ]);
     if (!a.length) throw Object.assign(Error('missing'), { status: 404 });

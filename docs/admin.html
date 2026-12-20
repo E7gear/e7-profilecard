@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src https://eadfgrdofshzaigathoe.supabase.co; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://eadfgrdofshzaigathoe.supabase.co https://cdn.discordapp.com; connect-src https://eadfgrdofshzaigathoe.supabase.co; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="robots" content="noindex">
 <title>Review · Profile Card Gallery</title>
@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hahmlet:wght@400;600;700&amp;family=Noto+Sans+KR:wght@400;500;700&amp;family=Cormorant+Garamond:wght@500;600&amp;display=swap">
-<link rel="stylesheet" href="assets/style.css?v=a2c3ef5167">
+<link rel="stylesheet" href="assets/style.css?v=d6de4bf200">
 </head>
 <body>
 <header class="top">
@@ -27,6 +27,7 @@
     <nav class="mainnav" data-aria="mainMenu">
       <a href="./" data-t="navGallery"></a>
       <a href="upload.html" data-t="navUpload"></a>
+      <a href="artists.html" data-t="navCommission"></a>
       <a href="./#process" data-t="navGuide"></a>
     </nav>
     <div class="top-tools">
@@ -38,6 +39,7 @@
         <div class="menu-panel">
           <a href="./" data-t="navGallery"></a>
           <a href="upload.html" data-t="navUpload"></a>
+          <a href="artists.html" data-t="navCommission"></a>
           <a href="./#process" data-t="navGuide"></a>
           <a class="toolZip2" href="#" data-t="navTool"></a>
           <button class="lang2" type="button"></button>
@@ -56,12 +58,14 @@
   <button type="button" data-s="pending" data-t="pending" aria-pressed="true"></button>
   <button type="button" data-s="approved" data-t="approved" aria-pressed="false"></button>
   <button type="button" data-s="rejected" data-t="rejected" aria-pressed="false"></button>
+  <button type="button" data-s="artists" data-t="cmAdminTab" aria-pressed="false"></button>
 </div>
 <div class="alist" id="list"></div>
 <div class="state" id="state" role="status"></div>
 </main>
 <script src="assets/data.js?v=313bad2ce7"></script>
 <script src="assets/core.js?v=cca13d2d84"></script>
-<script src="assets/admin.js?v=2bb9cb4421"></script>
+<script src="assets/commission.js?v=baeefab086"></script>
+<script src="assets/admin.js?v=a35459d021"></script>
 </body>
 </html>

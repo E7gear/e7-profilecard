@@ -55,8 +55,36 @@ function row(r) {
   btn('remove', 'danger', async () => { if (!confirm(t('confirmDel'))) return; await change(r.id, 'DELETE'); box.remove(); toast(t('deleted')); });
   box.append(c, info, acts); return box;
 }
+// Commission artists: hide or unhide (hidden artists are unlisted and cannot receive requests).
+function artistRow(a) {
+  const box = el('div', 'arow cm-arow');
+  const info = el('div'), name = el('b', '', a.display_name + ' ');
+  if (a.hidden) name.append(el('span', 'cm-status st-declined', t('cmHiddenTag')));
+  info.append(name, el('div', 'cm-meta'), el('div', 'muted', t('cmAdminRow', { w: a.works, r: a.requests, d: fmtDate(a.created_at) })));
+  info.children[1].append(badge(a), statusChip(a.open ? 'open' : 'closed')); info.children[1].lastChild.textContent = t(a.open ? 'cmOpen' : 'cmClosed');
+  if (a.bio) info.append(el('div', 'note', a.bio.slice(0, 300)));
+  const acts = el('div', 'acts');
+  const view = el('a', 'btn', t('view')); view.href = 'artist.html?id=' + encodeURIComponent(a.user_id); view.target = '_blank'; view.rel = 'noopener';
+  const hide = el('button', 'btn ' + (a.hidden ? 'primary' : 'danger'), t(a.hidden ? 'cmUnhide' : 'cmHide'));
+  hide.onclick = async () => {
+    hide.disabled = true;
+    try {
+      const { data } = await call('/rest/v1/rpc/commission_admin_hide', { method: 'POST', body: { p_artist: a.user_id, p_hidden: !a.hidden } });
+      if (data !== true) throw Error('no row changed');
+      a.hidden = !a.hidden; if (a.hidden) a.open = false; box.replaceWith(artistRow(a)); toast(t('done'));
+    } catch (e) { console.error(e); toast(t('actFail')); hide.disabled = false; }
+  };
+  acts.append(view, hide); box.append(avatar(a, 72), info, acts); return box;
+}
 async function list() {
   $('state').textContent = t('loading'); $('list').replaceChildren();
+  if (status === 'artists') {
+    try {
+      const { data } = await call('/rest/v1/rpc/commission_admin_artists', { method: 'POST', body: {} });
+      $('list').replaceChildren(...data.map(artistRow)); $('state').textContent = data.length ? '' : t('cmNoArtists');
+    } catch (e) { console.error(e); if (token) $('state').textContent = t('loadFail'); }
+    return;
+  }
   try {
     const order = status === 'pending' ? 'asc' : 'desc';
     const [{ data }] = await Promise.all([call(REST + '?select=id,created_at,title,author,note,card,shapes,status,downloads&status=eq.' + status + '&order=created_at.' + order + '&limit=200'), ready]);

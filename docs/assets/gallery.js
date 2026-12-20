@@ -1,18 +1,29 @@
 'use strict';
 const PAGE = 24, COLS = 'id,created_at,title,author,note,card,shapes,downloads', small = new Map();
 let rows = [], offset = 0, total = 0, seq = 0, order = 'new', lastState = null;
+// desc/asc are the values older cached pages still send
+const SORT = {
+  new: 'created_at.desc', desc: 'created_at.desc', old: 'created_at.asc', asc: 'created_at.asc',
+  pop: 'downloads.desc,created_at.desc',
+  month: 'downloads_month.desc,downloads.desc,created_at.desc',
+  week: 'downloads_week.desc,downloads.desc,created_at.desc',
+};
+// downloads in the last 30 / 7 days: computed columns added by popular.sql
+const PERIOD = { month: 'downloads_month', week: 'downloads_week' }, PERIOD_TXT = { downloads_month: 'dlMonth', downloads_week: 'dlWeek' };
+let periodOk = true; // false when the database does not have them yet: fall back to all-time popularity
 
 function query() {
   const q = $('q').value.trim().replace(/[,()*%\\.:"']/g, ' ').trim();
-  // desc/asc are the values older cached pages still send
-  const sort = { new: 'created_at.desc', desc: 'created_at.desc', old: 'created_at.asc', asc: 'created_at.asc', pop: 'downloads.desc,created_at.desc' }[order] || 'created_at.desc';
-  let p = REST + '?select=' + COLS + '&status=eq.approved&order=' + sort + ',id.asc'
+  const o = PERIOD[order] && !periodOk ? 'pop' : order, f = PERIOD[o];
+  let p = REST + '?select=' + COLS + (f ? ',' + f : '') + '&status=eq.approved&order=' + (SORT[o] || SORT.new) + ',id.asc'
     + '&limit=' + PAGE + '&offset=' + offset;
   if (q) p += '&or=' + encodeURIComponent('(title.ilike.*' + q + '*,author.ilike.*' + q + '*)');
   return p;
 }
 function subline(row, s) {
-  s.replaceChildren(el('span', '', row.author), el('span', '', t('layersN', { n: row.card.layers.length }) + ' · ' + t('dlCount', { n: row.downloads || 0 })));
+  const f = Object.keys(PERIOD_TXT).find(k => row[k] != null);
+  const dl = f ? t(PERIOD_TXT[f], { n: row[f] }) : t('dlCount', { n: row.downloads || 0 });
+  s.replaceChildren(el('span', '', row.author), el('span', '', t('layersN', { n: row.card.layers.length }) + ' · ' + dl));
 }
 function tile(row) {
   const b = el('button', 'tile'); b.type = 'button';
@@ -50,6 +61,7 @@ async function load(reset) {
     $('more').hidden = offset >= total;
   } catch (e) {
     if (my !== seq) return;
+    if (PERIOD[order] && periodOk && e && e.status === 400) { periodOk = false; console.warn('period sort unavailable', e); return load(reset); }
     console.error(e); $('grid').replaceChildren(); setState('fail');
   }
 }
@@ -72,7 +84,10 @@ $('q').addEventListener('input', () => { clearTimeout(timer); timer = setTimeout
 for (const b of $('chips').querySelectorAll('button')) b.onclick = () => {
   order = b.dataset.o; for (const x of $('chips').querySelectorAll('button')) x.setAttribute('aria-pressed', String(x === b)); load(true);
 };
-document.addEventListener('card-downloads', e => { const s = small.get(e.detail.id); if (s) subline(e.detail, s); });
+document.addEventListener('card-downloads', e => {
+  for (const f of Object.keys(PERIOD_TXT)) if (e.detail[f] != null) e.detail[f]++;
+  const s = small.get(e.detail.id); if (s) subline(e.detail, s);
+});
 $('more').onclick = () => load(false);
 window.addEventListener('hashchange', openFromHash);
 load(true); openFromHash();

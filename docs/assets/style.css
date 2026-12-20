@@ -202,6 +202,7 @@ textarea{width:100%;resize:vertical;line-height:1.6}
   .dwrap{grid-template-columns:1fr}
   .dleft{position:static;max-width:420px;width:100%;margin-inline:auto}
   .up{grid-template-columns:1fr}.up-side{max-width:320px}
+  .chips{flex-wrap:wrap;overflow:visible}
 }
 @media (max-width:560px){
   .brand-name span{display:none}
@@ -213,6 +214,7 @@ textarea{width:100%;resize:vertical;line-height:1.6}
   .tile small span+span{display:none}
   .steps{grid-template-columns:1fr}
   .search{flex:1 1 100%}
+  .chips button{padding:0 13px}
   .dbtns>*{flex:1 1 100%}
   .stats dd{font-size:20px}
   .arow{grid-template-columns:72px 1fr}.arow canvas{width:72px}.arow .acts{grid-column:1/-1;justify-content:flex-start}

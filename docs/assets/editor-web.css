@@ -1,0 +1,19 @@
+/* Web editor: slim gallery bar above the program editor (editor.html). Colors come from the program look. */
+#webbar{height:46px;display:flex;align-items:center;gap:14px;padding:0 18px;background:var(--surface);border-bottom:1px solid var(--line);
+  font:14px/1.2 "Noto Sans KR","Malgun Gothic",system-ui,sans-serif;white-space:nowrap;overflow:hidden}
+#webbar a{color:var(--ink);text-decoration:none}
+.wb-brand{display:flex;align-items:center;gap:8px;flex:none}
+.wb-brand img{border-radius:6px}
+.wb-brand b{font-family:Hahmlet,"Noto Sans KR",serif;font-weight:700;font-size:15px}
+.wb-nav{display:flex;gap:4px;flex:none}
+.wb-nav a{padding:6px 10px;border-radius:8px;color:var(--muted)!important}
+.wb-nav a:hover{background:var(--chip);color:var(--ink)!important}
+.wb-nav a[aria-current=page]{color:var(--accent)!important;font-weight:700}
+.wb-note{margin-left:auto;color:var(--muted);font-size:13px;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.wb-tool{color:var(--accent)!important;font-weight:600;font-size:13px;flex:none}
+.wb-tool:hover{text-decoration:underline!important}
+#webbar .wb-btn{flex:none;padding:5px 11px;border-radius:8px;border:1px solid var(--border);background:transparent;color:var(--ink);font:inherit;font-size:13px;cursor:pointer;min-height:0}
+#webbar .wb-btn:hover{background:var(--chip)}
+@media(min-width:821px){main{height:calc(100vh - 46px)!important}}
+@media(max-width:1100px){.wb-note{display:none}.wb-tool{margin-left:auto}}
+@media(max-width:700px){#webbar{gap:8px;padding:0 10px}.wb-brand b,.wb-tool{display:none}.wb-nav a{padding:6px 6px}#webbar .wb-btn{padding:4px 8px}}

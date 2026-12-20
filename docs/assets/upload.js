@@ -52,6 +52,8 @@ $('file').onchange = async e => { const f = e.target.files[0]; if (f) { $('raw')
 $('checkBtn').onclick = () => take($('raw').value);
 $('raw').addEventListener('paste', () => setTimeout(() => take($('raw').value), 0));
 $('send').onclick = send;
+// Sent from the web editor ([Submit to gallery]): fill in the design right away.
+{ let d = null; try { d = localStorage.getItem('e7pc-upload-draft'); localStorage.removeItem('e7pc-upload-draft'); } catch {} if (d) { $('raw').value = d; take(d); } }
 for (const ev of ['dragover', 'drop']) document.addEventListener(ev, async e => {
   e.preventDefault();
   if (ev === 'drop' && e.dataTransfer.files[0]) take(await e.dataTransfer.files[0].text());

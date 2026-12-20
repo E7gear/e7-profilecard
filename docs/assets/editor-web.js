@@ -1,0 +1,77 @@
+'use strict';
+// Web editor glue (editor.html): the shipped program editor plus gallery links.
+// Gallery -> editor: core.js leaves the card in localStorage 'e7pc-editor-import'.
+// Editor -> upload: this leaves the card in 'e7pc-upload-draft' for upload.js.
+(function () {
+  const W = {
+    gallery: ['작품', 'Works'], upload: ['작품 등록', 'Submit'], editor: ['편집기', 'Editor'], commission: ['커미션', 'Commissions'],
+    gameNote: ['게임 배치는 Windows 프로그램에서 해요', 'Placing in the game needs the Windows tool'],
+    tool: ['프로그램 받기', 'Get the tool'],
+    toUpload: ['갤러리에 올리기', 'Submit to gallery'],
+    help4: ['저장한 JSON은 Windows 프로그램(E7ProfileCard)의 내 카드에 넣어 게임에 배치하세요. [갤러리에 올리기]로 바로 등록할 수도 있어요. 작업 중인 카드는 이 브라우저에 자동으로 남지만, 오래 보관하려면 JSON으로 저장해 두세요.',
+      'Put the saved JSON in My cards of the Windows tool (E7ProfileCard) to place it in the game, or use [Submit to gallery]. Your current card stays in this browser, but save the JSON to keep it for good.'],
+    replace: ['편집 중인 카드를 갤러리 작품으로 바꿀까요?\n(되돌리기로 지금 카드로 돌아올 수 있어요)', 'Replace the card you are editing with this gallery work?\n(Undo brings your current card back.)'],
+    opened: ['갤러리 작품을 열었어요.', 'Opened the gallery work.'],
+    themeOn: ['야간 모드', 'Night mode'], themeOff: ['밝은 모드', 'Light mode'],
+    title: ['편집기 · Profile Card Gallery', 'Editor · Profile Card Gallery'],
+  };
+  const ZIP = 'https://github.com/E7gear/e7-profilecard/releases/latest/download/E7ProfileCard-Windows.zip';
+  const w = k => W[k][LANG === 'en' ? 1 : 0];
+  const q = id => document.getElementById(id);
+
+  document.documentElement.lang = LANG;
+  document.title = w('title');
+  for (const e of document.querySelectorAll('[data-w]')) e.textContent = w(e.dataset.w);
+  q('wbTool').href = ZIP;
+  q('wbLang').textContent = LANG === 'en' ? '한국어' : 'English';
+  // Language: the editor's text is fixed at load, so save the choice and reload (the card is kept in localStorage).
+  q('wbLang').onclick = () => { try { localStorage.setItem('e7pc-lang', LANG === 'en' ? 'ko' : 'en'); } catch {} location.reload(); };
+  const themeText = () => { q('wbTheme').textContent = document.documentElement.dataset.theme === 'dark' ? w('themeOff') : w('themeOn'); };
+  themeText();
+  q('wbTheme').onclick = () => {
+    const n = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+    document.documentElement.dataset.theme = n; try { localStorage.setItem('e7pc-theme', n); } catch {}
+    themeText();
+  };
+
+  function take(key) { let v = null; try { v = localStorage.getItem(key); localStorage.removeItem(key); } catch {} return v; }
+  // A card is "empty" when it is still the plain white new card.
+  const isBlank = () => !texts.length && layers.length <= 1 && (!layers[0] || layers[0].type === 'square' && String(layers[0].color).toLowerCase() === '#ffffff');
+
+  (function ready() {
+    if (!q('save') || !q('save').onclick) return setTimeout(ready, 50);
+    setTimeout(() => {
+      document.title = w('title');
+      const h = document.querySelector('[data-t=help4]'); if (h) h.textContent = w('help4');
+      const up = document.createElement('button'); up.type = 'button'; up.id = 'wbUpload'; up.textContent = w('toUpload');
+      up.onclick = () => {
+        if (!layers.length) { q('error').textContent = t('needOne'); return; }
+        try { localStorage.setItem('e7pc-upload-draft', JSON.stringify(project())); } catch {}
+        location.href = 'upload.html';
+      };
+      q('save').after(up);
+      const raw = take('e7pc-editor-import');
+      if (raw) {
+        try {
+          const p = JSON.parse(raw);
+          if (isBlank() || confirm(w('replace'))) {
+            load(p); sel = -1; tsel = -1; render(); if (typeof fitZoom === 'function') fitZoom();
+            q('error').textContent = w('opened');
+          }
+        } catch (e) { q('error').textContent = 'Error · ' + e.message; }
+      }
+    }, 0);
+  })();
+
+  // Visitor count, same as the gallery pages (cookieless GoatCounter, live site only).
+  if (location.hostname === 'e7gear.github.io') {
+    try {
+      const p = new URLSearchParams({ p: location.pathname, t: document.title || '' });
+      try { const r = new URL(document.referrer); if (r.hostname !== location.hostname) p.set('r', r.origin); } catch { /* no referrer */ }
+      if (screen && screen.width) p.set('s', String(screen.width));
+      p.set('rnd', String(Math.random()).slice(2, 10));
+      const img = new Image(); img.referrerPolicy = 'no-referrer';
+      img.src = 'https://e7gear.goatcounter.com/count?' + p;
+    } catch { /* counting must never break the page */ }
+  }
+})();

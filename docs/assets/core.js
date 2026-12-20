@@ -15,7 +15,7 @@ const $ = id => document.getElementById(id);
 
 const TXT = {
   unofficial: ['비공식 팬 프로젝트입니다. Epic Seven © Smilegate / Super Creative.', 'Unofficial fan project. Epic Seven © Smilegate / Super Creative.'],
-  navGallery: ['작품', 'Works'], navUpload: ['작품 등록', 'Submit'], navGuide: ['제작 안내', 'How it works'], navCommission: ['커미션', 'Commissions'],
+  navGallery: ['작품', 'Works'], navUpload: ['작품 등록', 'Submit'], navEditor: ['편집기', 'Editor'], navGuide: ['제작 안내', 'How it works'], navCommission: ['커미션', 'Commissions'],
   navTool: ['Windows 도구 내려받기', 'Download the Windows tool'], navToolRest: [' 도구 내려받기', ' tool'],
   mainMenu: ['주 메뉴', 'Main menu'], menu: ['메뉴 열기', 'Open menu'], order: ['정렬', 'Sort'],
   themeOn: ['야간 모드 켜기', 'Turn on night mode'], themeOff: ['야간 모드 끄기', 'Turn off night mode'],
@@ -33,15 +33,15 @@ const TXT = {
   shapes: ['도형', 'shapes'], texts: ['텍스트', 'texts'], by: ['업로더', 'Uploaded by'], registered: ['{d} 등록', 'Added {d}'],
   statLayers: ['레이어', 'Layers'], statKinds: ['도형 종류', 'Shape kinds'], statDl: ['받은 수', 'Downloads'], statTexts: ['텍스트', 'Texts'],
   colors: ['사용한 색', 'Colors used'],
-  dlJson: ['설계 파일 받기', 'Download design'], copyJson: ['설계 복사', 'Copy design'], copyLink: ['링크 복사', 'Copy link'],
+  dlJson: ['설계 파일 받기', 'Download design'], openEditor: ['편집기에서 열기', 'Open in editor'], copyJson: ['설계 복사', 'Copy design'], copyLink: ['링크 복사', 'Copy link'],
   copied: ['복사했습니다.', 'Copied.'], play: ['쌓아 보기', 'Play'], stop: ['멈춤', 'Pause'], close: ['닫기', 'Close'],
   layer: ['레이어', 'Layer'], layerOrder: ['맨 아래부터 쌓는 순서', 'Stacked from the bottom'],
   layerInfo: ['{s} · 팔레트 {r}행 {c}열', '{s} · palette row {r}, column {c}'],
   layerNums: ['중심 {x}, {y} · {w} × {h} · 회전 {a}° · 불투명도 {o}%', 'center {x}, {y} · {w} × {h} · {a}° · opacity {o}%'],
   textsTop: ['마지막에 텍스트 {n}개가 맨 위에 올라갑니다.', '{n} text layers go on top at the end.'],
   howTitle: ['게임에 옮기는 방법', 'Building it in the game'],
-  how: ['Windows 도구(E7ProfileCard.exe)의 갤러리에서 이 작품을 바로 가져오거나, 설계 파일을 받아 내_카드 폴더에 넣은 뒤 [게임에 올리기]로 올리세요. 가져온 설계는 도구의 편집기에서 고칠 수도 있습니다. 직접 따라 그릴 때는 레이어 1부터 도형과 색을 고른 뒤 불투명도, 각도, 크기, 중심 순으로 맞추세요. 좌표는 카드 왼쪽 위가 기준입니다.',
-        'Import this work from the gallery tab of the Windows tool (E7ProfileCard.exe), or download the design into its my_cards folder, then use [Place in the game]. You can also edit it in the tool\'s editor. To copy it by hand, go from layer 1: pick the shape and color, then set opacity, angle, size and center. Coordinates start at the card\'s top left.'],
+  how: ['Windows 도구(E7ProfileCard.exe)의 갤러리에서 이 작품을 바로 가져오거나, 설계 파일을 받아 내_카드 폴더에 넣은 뒤 [게임에 올리기]로 올리세요. 설계는 도구의 편집기나 이 사이트의 [편집기에서 열기]로 고칠 수도 있습니다. 직접 따라 그릴 때는 레이어 1부터 도형과 색을 고른 뒤 불투명도, 각도, 크기, 중심 순으로 맞추세요. 좌표는 카드 왼쪽 위가 기준입니다.',
+        'Import this work from the gallery tab of the Windows tool (E7ProfileCard.exe), or download the design into its my_cards folder, then use [Place in the game]. You can also edit it in the tool\'s editor, or on this site with [Open in editor]. To copy it by hand, go from layer 1: pick the shape and color, then set opacity, angle, size and center. Coordinates start at the card\'s top left.'],
   toolLink: ['Windows 도구 받기 →', 'Get the Windows tool →'],
   notFound: ['작품을 찾을 수 없습니다. 내려갔거나 아직 확인 전일 수 있습니다.', 'Work not found. It may have been removed or is not reviewed yet.'],
   // upload
@@ -343,7 +343,14 @@ function openDetail(row, extra) {
   b1.onclick = () => { saveJson({ ...card, sourceName: String(row.title || card.sourceName || 'card').slice(0, 60) }, row.title); if (!extra) countDownload(row).then(meta); };
   const b2 = el('button', 'btn big', t('copyJson')); b2.type = 'button';
   b2.onclick = async () => { await copyText(JSON.stringify(card)); toast(t('copied')); if (!extra) countDownload(row).then(meta); };
-  btns.append(b1, b2);
+  const b4 = el('button', 'btn big', t('openEditor')); b4.type = 'button';
+  b4.onclick = () => {
+    try { localStorage.setItem('e7pc-editor-import', JSON.stringify({ ...card, sourceName: String(row.title || card.sourceName || 'card').slice(0, 60) })); } catch { return; }
+    const go = () => { location.href = 'editor.html'; };
+    if (extra) return go();
+    Promise.race([countDownload(row), new Promise(r => setTimeout(r, 1500))]).then(go, go);
+  };
+  btns.append(b1, b4, b2);
   let lic = $('duse'); if (!lic) { lic = el('p', 'muted duse'); lic.id = 'duse'; btns.after(lic); }
   lic.textContent = t('useOnly');
   if (!extra) {

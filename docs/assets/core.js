@@ -15,7 +15,7 @@ const $ = id => document.getElementById(id);
 
 const TXT = {
   unofficial: ['비공식 팬 프로젝트입니다. Epic Seven © Smilegate / Super Creative.', 'Unofficial fan project. Epic Seven © Smilegate / Super Creative.'],
-  navGallery: ['작품', 'Works'], navUpload: ['작품 등록', 'Submit'], navGuide: ['제작 안내', 'How it works'],
+  navGallery: ['작품', 'Works'], navUpload: ['작품 등록', 'Submit'], navGuide: ['제작 안내', 'How it works'], navCommission: ['커미션', 'Commissions'],
   navTool: ['Windows 도구 내려받기', 'Download the Windows tool'], navToolRest: [' 도구 내려받기', ' tool'],
   mainMenu: ['주 메뉴', 'Main menu'], menu: ['메뉴 열기', 'Open menu'], order: ['정렬', 'Sort'],
   themeOn: ['야간 모드 켜기', 'Turn on night mode'], themeOff: ['야간 모드 끄기', 'Turn off night mode'],

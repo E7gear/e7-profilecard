@@ -2,7 +2,6 @@
 // Shared code for the commission pages (artists, artist, room, studio). Loaded after core.js.
 // Artists sign in with Discord (Supabase Auth); requesters use a secret link (#k=<token>) instead of an account.
 Object.assign(TXT, {
-  navCommission: ['커미션', 'Commissions'],
   cmEyebrow: ['Commission', 'Commission'],
   cmTitle: ['커미션 의뢰', 'Commissions'],
   cmLead: ['디스코드 계정으로 인증한 작가에게 원하는 그림을 보내고 어떻게 만들고 싶은지 의뢰할 수 있습니다. 작가가 수락하면 1대1 대화방이 열립니다.', 'Send a picture to a Discord-verified artist and describe what you want. When the artist accepts, a one-to-one chat opens.'],

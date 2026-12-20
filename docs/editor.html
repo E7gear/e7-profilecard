@@ -93,7 +93,7 @@ button.on{background:var(--solid);border-color:var(--solid);color:var(--solid-fg
 .panel.floating>.phead{border-color:var(--line)}.split:hover::after,.split.on::after{background:var(--accent)}#dropLine{background:var(--accent)}.dock.target{background:var(--chip)}.grid.dragging .dock.empty{outline-color:var(--accent);background:var(--chip)}header{border-color:var(--line)}.help th,.help td{border-color:var(--line)}.help h3{color:var(--accent)}.panel.floating{box-shadow:0 14px 40px #00000066}.ptools button{min-height:0}.art.drop{outline-color:var(--accent)}
 #layers>div.grp{background:var(--chip)}#layers .tools button{min-height:0}#layers .tools button.act{background:var(--accent);border-color:var(--accent);color:#fff}
 #layers>div.sel .tools button{color:var(--solid-fg);border-color:currentColor;background:transparent}#layers>div.sel .tools button.act{background:var(--accent);color:#fff}</style>
-<link rel="stylesheet" href="assets/editor-web.css?v=1b5b5d0a9b">
+<link rel="stylesheet" href="assets/editor-web.css?v=fb6c44b1c6">
 </head>
 <body><div id="webbar"><a class="wb-brand" href="./"><img src="assets/icon.png" alt="" width="26" height="26"><b>Profile Card Gallery</b></a><nav class="wb-nav"><a href="./" data-w="gallery"></a><a href="upload.html" data-w="upload"></a><a href="editor.html" data-w="editor" aria-current="page"></a><a href="artists.html" data-w="commission"></a></nav><span class="wb-note" data-w="gameNote"></span><a class="wb-tool" id="wbTool" data-w="tool" href="#"></a><button type="button" class="wb-btn" id="wbTheme"></button><button type="button" class="wb-btn" id="wbLang"></button></div><main>
 <header><div><div class="label">EPIC SEVEN　/　PROFILE CARD</div><h1 data-t="title"></h1></div>
@@ -704,5 +704,5 @@ function bind(){
  const p=start||blank();validate(p);layers=p.layers.map(fix);texts=(p.texts||[]).map(fixText);$('name').value=p.sourceName||'';sel=-1;
  render();fitZoom()
 })().catch(e=>$('error').textContent='Error · '+e.message)
-</script><script src="assets/editor-web.js?v=a71521a7dc"></script>
+</script><script src="assets/editor-web.js?v=1b852f3be5"></script>
 </body></html>

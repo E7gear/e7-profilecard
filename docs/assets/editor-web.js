@@ -26,7 +26,21 @@
   q('wbLang').textContent = LANG === 'en' ? '한국어' : 'English';
   // Language: the editor's text is fixed at load, so save the choice and reload (the card is kept in localStorage).
   q('wbLang').onclick = () => { try { localStorage.setItem('e7pc-lang', LANG === 'en' ? 'ko' : 'en'); } catch {} location.reload(); };
-  const themeText = () => { q('wbTheme').textContent = document.documentElement.dataset.theme === 'dark' ? w('themeOff') : w('themeOn'); };
+  // Phones: a short icon for the theme button so the bar fits, and no floating panels (they cover the card and cannot be resized by touch).
+  const narrow = matchMedia('(max-width: 480px)'), phone = matchMedia('(max-width: 820px)');
+  const themeText = () => {
+    const dark = document.documentElement.dataset.theme === 'dark', label = dark ? w('themeOff') : w('themeOn');
+    q('wbTheme').textContent = narrow.matches ? (dark ? '☀' : '☾') : label; q('wbTheme').title = label; q('wbTheme').setAttribute('aria-label', label);
+  };
+  narrow.addEventListener('change', themeText);
+  function phoneLayout() {
+    for (const b of document.querySelectorAll('.panel')) {
+      const pop = b._tools && b._tools[1]; if (!pop) continue;
+      if (phone.matches && b.classList.contains('floating')) pop.click();
+      pop.style.display = phone.matches ? 'none' : '';
+    }
+  }
+  phone.addEventListener('change', phoneLayout);
   themeText();
   q('wbTheme').onclick = () => {
     const n = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
@@ -50,6 +64,7 @@
         location.href = 'upload.html';
       };
       q('save').after(up);
+      phoneLayout();
       const raw = take('e7pc-editor-import');
       if (raw) {
         try {

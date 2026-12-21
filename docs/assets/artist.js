@@ -6,11 +6,12 @@ let artist = null, works = [], refs = [], sent = null;
 function msg(text, kind) { $('rmsg').textContent = text || ''; $('rmsg').className = 'msg' + (kind ? ' ' + kind : ''); }
 function show() {
   const a = artist; if (!a) return;
+  staffTexts(a);
   document.title = a.display_name + ' · ' + t('navCommission') + ' · Profile Card Gallery';
   $('ava').replaceChildren(avatar(a, 96));
   $('name').textContent = a.display_name;
   const chip = statusChip(a.open ? 'open' : 'closed'); chip.textContent = t(a.open ? 'cmOpen' : 'cmClosed');
-  $('meta').replaceChildren(badge(a, true), methodChip(a.method), chip);
+  $('meta').replaceChildren(badge(a, true), roleChip(a), chip);
   linkify($('bio'), a.bio); $('bioSec').hidden = !a.bio;
   $('works').replaceChildren(...works.map(w => {
     const b = el('button', 'cm-work'); b.type = 'button';
@@ -18,6 +19,7 @@ function show() {
     b.onclick = () => viewImage(workUrl(w.path));
     return b;
   }));
+  $('works').parentElement.hidden = isStaff(a) && !works.length;
   if (!works.length) $('works').replaceChildren(el('p', 'muted', t('cmNoWorks')));
   $('closedNote').hidden = a.open || !!sent; $('form').hidden = !a.open || !!sent; $('sent').hidden = !sent;
   thumbs();

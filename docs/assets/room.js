@@ -29,12 +29,12 @@ function imageBox(id, cls) {
 }
 
 function header() {
-  const r = room.request, a = room.artist;
+  const r = room.request, a = room.artist; staffTexts(a);
   document.title = r.title + ' · ' + t('cmRoom') + ' · Profile Card Gallery';
   $('rtitle').textContent = r.title;
   const meta = $('rmeta'); meta.replaceChildren(statusChip(r.status));
   const to = el('a', 'cm-to', a.display_name); to.href = 'artist.html?id=' + encodeURIComponent(a.id);
-  meta.append(to, badge(a), methodChip(a.method), el('span', 'muted', t('cmBy', { n: r.requester_name }) + ' · ' + fmtDate(r.created_at)));
+  meta.append(to, badge(a), roleChip(a), el('span', 'muted', t('cmBy', { n: r.requester_name }) + ' · ' + fmtDate(r.created_at)));
   linkify($('rbody'), r.body);
   $('private').hidden = room.role !== 'requester';
   $('back').hidden = room.role !== 'artist';

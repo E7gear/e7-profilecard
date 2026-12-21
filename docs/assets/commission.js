@@ -13,6 +13,8 @@ Object.assign(TXT, {
   m_hand: ['직접 그림', 'Hand-made'], m_ai: ['AI 제작', 'AI-made'],
   m_handHelp: ['AI 없이 직접 손으로 제작하는 작가입니다.', 'Makes work by hand, without AI.'],
   m_aiHelp: ['제작에 AI를 사용하는 작가입니다.', 'Uses AI in their work.'],
+  cmStaff: ['운영자', 'Operator'], cmStaffHelp: ['이 갤러리를 운영하는 계정입니다. 이 표시는 운영자 계정에만 붙습니다.', 'This account runs the gallery. Only the operator has this mark.'],
+  cmStaffGo: ['문의 보내기', 'Contact'], cmStaffOpen: ['문의 받는 중', 'Open'],
   cmAll: ['전체', 'All'], cmFilter: ['제작 방식', 'How they make it'],
   fMethod: ['제작 방식', 'How you make your work'],
   fMethodHelp: ['AI를 일부라도 쓰면 "AI 제작"을 골라 주세요. 의뢰자가 작가를 고를 때 보이며, 사실과 다르게 표시하면 숨김 처리될 수 있습니다.', 'If you use AI at all, choose "AI-made". Requesters see this; false labels can get you hidden.'],
@@ -174,6 +176,39 @@ function avatar(a, size) {
     box.append(img);
   } else box.append(el('span', '', (a.display_name || '?').slice(0, 1)));
   return box;
+}
+// The gallery operator's artist account: inquiries only, no commissions. The id comes from the sign-in, so nobody else can have it.
+const STAFF = '791d5f39-7d51-4863-a847-85a772079b99';
+const isStaff = a => (a.user_id || a.id) === STAFF;
+const STAFF_TXT = {
+  cmEyebrow: ['Support', 'Support'], cmOpen: ['문의 받는 중', 'Open'],
+  cmReqTitle: ['문의하기', 'Contact the operator'],
+  cmReqLead: ['로그인 없이 보낼 수 있습니다. 보내면 이 문의만의 개인 링크가 생기고, 그 링크로 답변을 확인합니다. 그림 의뢰는 다른 작가에게 보내 주세요.', 'No sign-in needed. You get a private link to read the reply. For commissions, please choose an artist instead.'],
+  cmClosedNote: ['지금은 문의를 받지 않습니다.', 'Not taking inquiries right now.'],
+  fReqTitle: ['문의 제목', 'Subject'], fReqBody: ['문의 내용', 'Message'],
+  fReqBodyPh: ['버그라면 어떤 화면에서 무엇을 했을 때 생겼는지 적어 주세요. 작품 삭제 요청은 작품 링크를 함께 적어 주세요.', 'For a bug, tell us the page and what you did. For a removal request, include the link to the work.'],
+  fRefs: ['스크린샷', 'Screenshots'],
+  cmAgree: ['보내는 이미지와 내용을 문의에 써도 되는 권리가 있고, 이용약관에 동의합니다', 'I have the right to send these images and text, and I accept the terms'],
+  cmSend: ['문의 보내기', 'Send'],
+  cmFull: ['대기 중인 문의가 가득 찼습니다. 나중에 다시 시도해 주세요.', 'The inquiry queue is full. Please try again later.'],
+  cmBusy: ['지금 문의가 많이 몰렸습니다. 잠시 뒤 다시 시도해 주세요.', 'Too many inquiries right now. Please try again shortly.'],
+  cmArtistClosed: ['지금은 문의를 받지 않습니다.', 'Not taking inquiries right now.'],
+  cmSentTitle: ['문의를 보냈습니다', 'Message sent'],
+  cmSentLead: ['아래 개인 링크를 꼭 저장해 두세요. 이 링크가 있어야 답변을 보고 운영자와 대화할 수 있으며, 잃어버리면 다시 찾을 수 없습니다. 링크를 다른 사람에게 보여 주지 마세요.', 'Save the private link below. You need it to read the reply and chat with the operator, and it cannot be recovered. Do not share it.'],
+  cmRoom: ['문의 대화방', 'Support chat'], cmBy: ['문의한 사람 {n}', 'From {n}'], cmRequest: ['문의 내용', 'Message'], cmRefs: ['스크린샷', 'Screenshots'],
+  cmChatPending: ['운영자가 문의를 확인하면 대화를 시작할 수 있습니다.', 'You can chat once the operator accepts.'],
+  cmChatPendingArtist: ['수락하면 문의한 사람과 1대1 대화가 열립니다.', 'Accept to open a one-to-one chat.'],
+  cmChatClosed: ['끝난 문의입니다. 대화와 이미지는 30일 뒤 지워지니 필요한 파일은 저장해 두세요.', 'This inquiry is closed. Chat and images are deleted after 30 days; save what you need.'],
+  'sys_artist:accepted': ['운영자가 문의를 확인했습니다.', 'The operator accepted the inquiry.'],
+  'sys_artist:declined': ['운영자가 문의를 거절했습니다.', 'The operator declined the inquiry.'],
+  'sys_artist:done': ['운영자가 문의를 완료로 표시했습니다.', 'The operator marked the inquiry as completed.'],
+  'sys_artist:cancelled': ['운영자가 문의를 취소했습니다.', 'The operator cancelled the inquiry.'],
+};
+// Pages about the operator say "inquiry" instead of "commission".
+function staffTexts(a) { if (isStaff(a) && TXT.cmSend !== STAFF_TXT.cmSend) { Object.assign(TXT, STAFF_TXT); applyText(); } }
+function roleChip(a) {
+  if (!isStaff(a)) return methodChip(a.method);
+  const c = el('span', 'cm-method m-staff', t('cmStaff')); c.title = t('cmStaffHelp'); return c;
 }
 function methodChip(m) {
   const c = el('span', 'cm-method m-' + (m || 'none'), m ? t('m_' + m) : t('cmNoMethod'));

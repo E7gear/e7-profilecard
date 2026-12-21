@@ -16,7 +16,8 @@ async function storage(method, path, blob) {
 }
 
 function profile() {
-  $('myBadge').replaceChildren(avatar(mine, 40), badge(mine), methodChip(mine.method));
+  $('myBadge').replaceChildren(avatar(mine, 40), badge(mine), roleChip(mine));
+  document.querySelector('.cm-method-pick').hidden = isStaff(mine); // the operator takes inquiries, not commissions
   for (const r of document.querySelectorAll('input[name=method]')) r.checked = r.value === mine.method;
   $('dname').value = mine.display_name; $('bio').value = mine.bio; $('open').checked = mine.open;
   $('myPage').href = 'artist.html?id=' + encodeURIComponent(mine.user_id);

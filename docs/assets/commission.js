@@ -91,6 +91,8 @@ Object.assign(TXT, {
   cmMyPage: ['내 소개 페이지', 'My public page'],
   cmMyWorks: ['내 작품', 'My works'], cmMyWorksHint: ['30장까지 · 큰 이미지는 자동으로 줄여서 올립니다', 'Up to 30 · large images are shrunk automatically'],
   cmUpload: ['작품 올리기', 'Upload works'], cmUploading: ['올리는 중… {i}/{n}', 'Uploading… {i}/{n}'],
+  cmWorksOrder: ['그림을 끌어서 순서를 바꿀 수 있습니다. 휴대폰에서는 왼쪽 위 손잡이를 끌어 주세요. 앞의 3장이 작가 목록에 나옵니다.', 'Drag images to reorder them. On a phone, drag the handle at the top left. The first 3 appear in the artist list.'],
+  cmMoveWork: ['순서 바꾸기 ({i}/{n}). 끌거나 방향키를 누르세요.', 'Reorder ({i} of {n}). Drag, or press the arrow keys.'], cmOrderSaved: ['순서를 저장했습니다.', 'Order saved.'],
   cmDelWork: ['삭제', 'Delete'], cmConfirmDelWork: ['이 작품을 삭제할까요?', 'Delete this work?'],
   cmInbox: ['받은 의뢰', 'Requests'], cmTabWaiting: ['대기', 'Waiting'], cmTabActive: ['진행 중', 'In progress'], cmTabClosed: ['끝남', 'Closed'],
   cmInboxEmpty: ['의뢰가 없습니다.', 'No requests.'], cmNew: ['새 소식', 'New'],

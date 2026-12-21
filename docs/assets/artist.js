@@ -69,7 +69,7 @@ async function load() {
     if (!/^[0-9a-f-]{36}$/.test(ID)) throw Object.assign(Error('bad id'), { status: 404 });
     const [{ data: a }, { data: w }] = await Promise.all([
       api('/rest/v1/commission_artists?select=user_id,display_name,discord_name,discord_id,discord_avatar,open,method,bio&user_id=eq.' + ID),
-      api('/rest/v1/commission_works?select=id,path,caption&artist_id=eq.' + ID + '&order=created_at.desc'),
+      api('/rest/v1/commission_works?select=id,path,caption&artist_id=eq.' + ID + '&order=sort_no.asc,created_at.desc'),
     ]);
     if (!a.length) throw Object.assign(Error('missing'), { status: 404 });
     artist = a[0]; works = w; st.replaceChildren(); $('page').hidden = false; show();

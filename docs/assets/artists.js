@@ -32,7 +32,7 @@ async function load() {
   $('state').textContent = t('loading');
   try {
     const { data } = await api('/rest/v1/commission_artists?select=user_id,display_name,discord_name,discord_id,discord_avatar,open,method,bio,commission_works(path)'
-      + '&commission_works.order=created_at.desc&commission_works.limit=3&order=open.desc,updated_at.desc&limit=300');
+      + '&commission_works.order=sort_no.asc,created_at.desc&commission_works.limit=3&order=open.desc,updated_at.desc&limit=300');
     artists = data; render();
   } catch (e) {
     console.error(e); const s = $('state'), b = el('button', 'btn', t('retry')); b.onclick = load;

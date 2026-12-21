@@ -22,9 +22,66 @@ function profile() {
   $('myPage').href = 'artist.html?id=' + encodeURIComponent(mine.user_id);
   $('hiddenNote').hidden = !mine.hidden;
 }
+const GRIP = '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="9" cy="5" r="2"/><circle cx="15" cy="5" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="9" cy="19" r="2"/><circle cx="15" cy="19" r="2"/></svg>';
+let stopDrag = null, savedOrder = [], orderJob = Promise.resolve();
+// Saves run one after another so a slow earlier save can never land on top of a later one.
+function saveOrder() {
+  const next = works.slice();
+  orderJob = orderJob.then(async () => {
+    const ids = next.filter(w => works.includes(w)).map(w => w.id); if (!ids.length) return;
+    try { await arpc('commission_works_reorder', { p_ids: ids }); savedOrder = ids; toast(t('cmOrderSaved')); }
+    catch (e) {
+      console.error(e); toast(t('cmActFail'));
+      const at = w => savedOrder.indexOf(w.id); works.sort((a, b) => at(a) - at(b)); worksView();
+    }
+  });
+}
+function moveWork(from, to) {
+  if (to < 0 || to >= works.length || to === from) return false;
+  works.splice(to, 0, works.splice(from, 1)[0]); worksView(); saveOrder(); return true;
+}
+// Mouse: drag anywhere on the image. Touch: only the grip starts a drag, so the page still scrolls.
+function dragWork(box, e) {
+  if (e.button || stopDrag || works.length < 2) return;
+  const grid = $('works'), r = box.getBoundingClientRect(), from = [...grid.children].indexOf(box), dx = e.clientX - r.left, dy = e.clientY - r.top;
+  let ghost = null, x = e.clientX, y = e.clientY, raf = 0;
+  const place = () => {
+    ghost.style.left = x - dx + 'px'; ghost.style.top = y - dy + 'px';
+    const cx = x - dx + r.width / 2, cy = y - dy + r.height / 2;
+    const over = [...grid.children].find(c => { const b = c.getBoundingClientRect(); return cx >= b.left && cx <= b.right && cy >= b.top && cy <= b.bottom; });
+    if (over && over !== box) { const k = [...grid.children]; k.indexOf(over) > k.indexOf(box) ? over.after(box) : over.before(box); }
+  };
+  const scroll = () => { const v = y < 70 ? -10 : y > innerHeight - 70 ? 10 : 0; if (v) { scrollBy(0, v); place(); } raf = requestAnimationFrame(scroll); };
+  const move = ev => {
+    if (ev.pointerId !== e.pointerId) return;
+    x = ev.clientX; y = ev.clientY;
+    if (!ghost) {
+      if (Math.hypot(x - e.clientX, y - e.clientY) < 5) return;
+      ghost = box.cloneNode(true); ghost.classList.add('ghost'); ghost.setAttribute('aria-hidden', 'true'); ghost.style.width = r.width + 'px'; ghost.style.height = r.height + 'px';
+      document.body.append(ghost); box.classList.add('hole'); document.documentElement.classList.add('dragging-work'); scroll();
+    }
+    place();
+  };
+  const end = drop => {
+    cancelAnimationFrame(raf); stopDrag = null; if (ghost) ghost.remove(); box.classList.remove('hole'); document.documentElement.classList.remove('dragging-work');
+    window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', cancel); window.removeEventListener('keydown', key);
+    const to = [...grid.children].indexOf(box);
+    if (ghost && !(drop && moveWork(from, to)) && to !== from) worksView();
+  };
+  const up = ev => { if (ev.pointerId === e.pointerId) end(true); }, cancel = ev => { if (ev.pointerId === e.pointerId) end(false); }, key = ev => { if (ev.key === 'Escape') end(false); };
+  window.addEventListener('pointermove', move); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', cancel); window.addEventListener('keydown', key);
+  stopDrag = () => end(false);
+}
 function worksView() {
-  $('works').replaceChildren(...works.map(w => {
-    const box = el('div', 'cm-work own'), img = el('img'); img.src = workUrl(w.path); img.alt = ''; img.loading = 'lazy';
+  if (stopDrag) stopDrag();
+  $('works').replaceChildren(...works.map((w, i) => {
+    const box = el('div', 'cm-work own'), img = el('img'); img.src = workUrl(w.path); img.alt = ''; img.loading = 'lazy'; img.draggable = false;
+    const grip = el('button', 'cm-grip'); grip.type = 'button'; grip.innerHTML = GRIP; grip.setAttribute('aria-label', t('cmMoveWork', { i: i + 1, n: works.length }));
+    grip.onkeydown = e => {
+      const d = { ArrowLeft: -1, ArrowUp: -1, ArrowRight: 1, ArrowDown: 1 }[e.key]; if (!d) return;
+      e.preventDefault(); if (moveWork(i, i + d)) $('works').children[i + d].querySelector('.cm-grip').focus();
+    };
+    box.onpointerdown = e => { if (!e.target.closest('.btn') && (e.pointerType === 'mouse' || e.target.closest('.cm-grip'))) dragWork(box, e); };
     const del = el('button', 'btn danger', t('cmDelWork')); del.type = 'button';
     del.onclick = async () => {
       if (!confirm(t('cmConfirmDelWork'))) return;
@@ -35,10 +92,10 @@ function worksView() {
         works = works.filter(x => x !== w); worksView();
       } catch (e) { console.error(e); toast(t('cmActFail')); del.disabled = false; }
     };
-    box.append(img, del); return box;
+    box.append(img, ...(works.length > 1 ? [grip] : []), del); return box;
   }));
   if (!works.length) $('works').replaceChildren(el('p', 'muted', t('cmNoWorks')));
-  $('wpick').disabled = works.length >= 30;
+  $('wpick').disabled = works.length >= 30; $('orderHint').hidden = works.length < 2;
 }
 function inboxView() {
   for (const b of $('tabs').querySelectorAll('button')) {
@@ -80,8 +137,8 @@ async function start() {
       return;
     }
     mine = data[0]; $('reg').hidden = true; $('studio').hidden = false; profile();
-    const [{ data: w }] = await Promise.all([acall('/rest/v1/commission_works?select=id,path,caption&artist_id=eq.' + user.id + '&order=created_at.desc'), loadInbox()]);
-    works = w; worksView();
+    const [{ data: w }] = await Promise.all([acall('/rest/v1/commission_works?select=id,path,caption&artist_id=eq.' + user.id + '&order=sort_no.asc,created_at.desc'), loadInbox()]);
+    works = w; savedOrder = w.map(x => x.id); worksView();
   } catch (e) {
     if (e.status === 401) return signedOut(t('expired'));
     console.error(e); $('state').replaceChildren(el('b', '', t('cmLoadFail')), document.createTextNode(t('loadFailSub')));
@@ -121,7 +178,7 @@ $('wfile').onchange = async e => {
       const blob = await shrink(list[i], 1800, 1500000), path = mine.user_id + '/' + uuid() + '.jpg';
       await storage('POST', path, blob);
       const { data } = await acall('/rest/v1/commission_works', { method: 'POST', body: { artist_id: mine.user_id, path, caption: '' }, prefer: 'return=representation' });
-      works.unshift(data[0]); worksView();
+      works.unshift(data[0]); savedOrder.unshift(data[0].id); worksView();
     } catch (err) { console.error(err); m.textContent = err.message === t('cmBadImage') ? err.message : t('cmActFail'); m.className = 'msg err'; return; }
   }
   m.textContent = '';

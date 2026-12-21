@@ -2,7 +2,7 @@
 
 GPT가 만든 도형 설계(card.json)를 에픽세븐 PC 버전 프로필 카드 편집 화면에 도형 하나씩 자동으로 올려 주는 도구입니다. 저장은 게임에서 직접 합니다.
 
-**다운로드:** [E7_ProfileCard_Windows.zip](https://github.com/E7gear/e7-profilecard/releases/latest/download/E7_ProfileCard_Windows.zip)
+**다운로드:** [E7ProfileCard-Windows.zip](https://github.com/E7gear/e7-profilecard/releases/latest/download/E7ProfileCard-Windows.zip) (한국어·영어 공용)
 
 **카드 갤러리:** [e7gear.github.io/e7-profilecard](https://e7gear.github.io/e7-profilecard/) — 다른 사람이 만든 카드를 구경하고 card.json을 받거나, 내 카드를 올려 공유할 수 있습니다.
 
@@ -11,14 +11,16 @@ GPT가 만든 도형 설계(card.json)를 에픽세븐 PC 버전 프로필 카�
 - 추론(생각) 강도: **Extra High 이상**을 추천합니다.
 - 더 낮은 모델이나 추론 강도에서는 도형 수가 모자라거나 모양이 크게 어긋날 수 있습니다.
 
-### 사용 순서 (자세한 내용은 압축 안의 `00_시작하기.txt`)
-1. 압축을 풀고 Python을 설치합니다(이미 있으면 건너뜀).
-2. `01_setup.cmd`를 실행합니다.
-3. ChatGPT에 `E7_ProfileCard_Kit.zip`과 그림을 첨부하고 `GPT_요청문.txt`를 붙여 넣어 card.json을 받은 뒤 `내_카드` 폴더에 저장합니다.
-4. `viewer.html`에서 완성 모습을 확인합니다. AI 대신 `editor.html`에서 직접 만들 수도 있습니다. 글자나 특수문자(★♥ 등)를 텍스트로 넣을 수도 있습니다(최대 20개).
-5. Windows 화면 배율 100%로 맞추고, 게임을 창 모드로 켜서 빈 프로필 카드를 엽니다. 창 크기는 `03_place.cmd`가 1280×720으로 자동으로 맞춥니다.
-6. `02_connect.cmd` → `03_place.cmd` 순서로 실행하고 card.json을 고릅니다.
-7. 첫 도형을 확인한 뒤 나머지를 올리고, 게임에서 직접 저장합니다.
+### 사용 순서 (자세한 내용은 압축 안의 `시작하기 (Read me).txt`)
+1. 압축을 풀고 폴더를 바탕화면이나 문서 폴더에 둡니다(원드라이브 같은 동기화 폴더는 피하기). Python은 설치하지 않아도 됩니다.
+2. `E7ProfileCard.exe`를 실행합니다. "Windows의 PC 보호" 창이 뜨면 [추가 정보] → [실행]을 누릅니다.
+3. 카드를 준비합니다. 아래 중 편한 방법을 쓰세요.
+   - **AI로 만들기:** [내 카드] 탭의 [GPT 키트 폴더 열기]를 누르고, ChatGPT에 키트 ZIP과 그림을 첨부한 뒤 요청문 파일의 내용을 붙여 넣어 보냅니다. 받은 card.json은 [파일 가져오기]로 넣습니다.
+   - **직접 만들기:** [편집기] 탭을 쓰거나, 설치 없이 [웹 편집기](https://e7gear.github.io/e7-profilecard/editor.html)에서 만듭니다. 글자나 특수문자(★♥ 등)도 텍스트로 넣을 수 있습니다(최대 20개).
+   - **갤러리에서 가져오기:** [갤러리] 탭에서 공개된 카드를 가져옵니다.
+4. Windows 화면 배율을 100%로 맞추고, 게임을 창 모드로 켜서 빈 프로필 카드를 엽니다. 편집 화면 오른쪽 위의 "레이어 표시"를 켭니다.
+5. [게임에 올리기] 탭에서 카드를 고르고 [게임 연결]을 누릅니다. 창 크기는 1280×720으로 자동으로 맞춰집니다.
+6. [첫 도형 1개 올리기]로 하나만 먼저 올려 확인한 뒤 나머지를 올리고, 게임에서 직접 저장합니다.
 
 ### 주의
 - 게임에 자동으로 입력하는 도구입니다. 게임 운영정책을 확인하고 본인 책임으로 사용하세요.
@@ -36,7 +38,7 @@ GPT가 만든 도형 설계(card.json)를 에픽세븐 PC 버전 프로필 카�
 
 **Epic Seven Profile Card Auto-Placer (Windows PC)** takes a shape design (card.json) made by an AI such as ChatGPT and places it shape by shape in the profile card editor of the Epic Seven PC client. You save the card yourself.
 
-**Download:** [E7_ProfileCard_Windows_EN.zip](https://github.com/E7gear/e7-profilecard/releases/latest/download/E7_ProfileCard_Windows_EN.zip)
+**Download:** [E7ProfileCard-Windows.zip](https://github.com/E7gear/e7-profilecard/releases/latest/download/E7ProfileCard-Windows.zip) (one file for English and Korean)
 
 **Card gallery:** [e7gear.github.io/e7-profilecard](https://e7gear.github.io/e7-profilecard/) — browse cards made by others, download their card.json, or share your own.
 
@@ -46,15 +48,17 @@ GPT가 만든 도형 설계(card.json)를 에픽세븐 PC 버전 프로필 카�
 - With weaker models or lower reasoning effort, the design may have too few shapes or come out noticeably off.
 
 ### How to use
-1. Extract the ZIP and install Python if you don't have it.
-2. Run `01_setup.cmd`.
-3. In ChatGPT, attach `E7_ProfileCard_Kit_EN.zip` and a picture, paste `AI_PROMPT.txt`, and save the card.json you get into `my_cards`.
-4. Check the result in `viewer.html`. You can also build a card yourself in `editor.html`. You can also add letters or symbols (★♥ etc.) as text (up to 20).
-5. Set Windows display scale to 100%, run the game in windowed mode and open a blank profile card. `03_place.cmd` resizes the window to 1280x720 automatically.
-6. Run `02_connect.cmd`, then `03_place.cmd`, and choose your card.json.
-7. Check the first shape, place the rest, and save the card in the game yourself.
+1. Extract the ZIP and put the folder on your Desktop or in Documents (avoid cloud-synced folders such as OneDrive). You don't need to install Python.
+2. Run `E7ProfileCard.exe`. If "Windows protected your PC" appears, click [More info] → [Run anyway].
+3. Get a card ready in any of these ways:
+   - **With AI:** in the [My cards] tab, click [Open AI kit folder]. In ChatGPT, attach the kit ZIP and a picture, paste the text from the prompt file, and send. Add the card.json you get with [Import files].
+   - **By hand:** use the [Editor] tab, or the [web editor](https://e7gear.github.io/e7-profilecard/editor.html) with nothing to install. You can also add letters or symbols (★♥ etc.) as text (up to 20).
+   - **From the gallery:** bring in a published card from the [Gallery] tab.
+4. Set Windows display scale to 100%, run the game in windowed mode and open a blank profile card. Tick "Show layers" at the top right of the card editor.
+5. In the [Place in game] tab, choose your card and click [Connect to game]. The window is resized to 1280x720 automatically.
+6. Click [Place the first shape] and check it, then place the rest and save the card in the game yourself.
 
-See `00_README.txt` in the ZIP for details.
+See `시작하기 (Read me).txt` in the ZIP for details (Korean, English and Traditional Chinese).
 
 **Notes**
 - This tool sends automated input to the game. Check the game's terms of service and use it at your own risk.

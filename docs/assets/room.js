@@ -79,6 +79,7 @@ function addMessages(list) {
 }
 async function poll(now) {
   clearTimeout(timer);
+  if (document.hidden && !TOKEN && room) return; // artist: opening it marks it read, so wait until the tab is looked at again
   if (busy) { timer = setTimeout(poll, 1000); return; }
   busy = true;
   try {
@@ -88,7 +89,7 @@ async function poll(now) {
       $('state').replaceChildren(); $('page').hidden = false;
       if (TOKEN && !myRequests().some(x => x.token === TOKEN)) rememberRequest({ token: TOKEN, title: room.request.title, artist: room.artist.display_name, at: room.request.created_at });
     }
-    header(); refsView(); addMessages(next.messages);
+    header(); refsView(); addMessages(next.messages); if (first && !TOKEN) checkUnread();
   } catch (e) { busy = false; return fail(e); }
   busy = false;
   const live = room.request.status === 'accepted' || room.request.status === 'pending';

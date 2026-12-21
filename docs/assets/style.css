@@ -327,6 +327,13 @@ textarea{width:100%;resize:vertical;line-height:1.6}
 .cm-reg p{margin:0 0 10px;color:var(--ink2)}
 .cm-reg .cm-meta{margin:0 0 16px}
 .cm-reg b{font-size:16px}
+.unread-dot{position:relative}
+.unread-dot::after{content:"";position:absolute;top:6px;right:5px;width:9px;height:9px;border-radius:50%;background:#e0364a;box-shadow:0 0 0 2px var(--surface)}
+.menu-panel .unread-dot::after{position:static;display:inline-block;margin-left:8px;vertical-align:middle;box-shadow:none}
+.cm-alert{margin-top:28px}.cm-alert h2{margin-top:0}
+.cm-how{margin:14px 0}.cm-how summary{cursor:pointer;color:var(--accent-text);min-height:32px}.cm-how ol{margin:8px 0 0;padding-left:22px;line-height:1.8}
+.cm-hook{display:flex;gap:10px;flex-wrap:wrap}.cm-hook input{flex:1 1 280px;width:auto}
+.cm-on::before{content:"";display:inline-block;width:9px;height:9px;margin-right:8px;border-radius:50%;background:#2f9e5b}
 .tabs button.dot::after{content:"";display:inline-block;width:8px;height:8px;margin-left:6px;border-radius:50%;background:var(--accent);vertical-align:middle}
 .cm-leave{margin:0 0 64px}
 #studio{margin-top:28px}

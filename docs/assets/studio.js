@@ -111,8 +111,44 @@ function inboxView() {
     a.append(statusChip(r.status)); return a;
   }));
   if (!rows.length) $('inbox').replaceChildren(el('p', 'muted', t('cmInboxEmpty')));
+  setUnread(inbox.filter(r => r.unread).length);
 }
 async function loadInbox() { try { inbox = await arpc('commission_inbox'); inboxView(); } catch (e) { console.error(e); } }
+
+// ---------- Discord alerts (the webhook URL goes in once and never comes back out) ----------
+const HOOK = /^https:\/\/(ptb\.|canary\.)?(discord|discordapp)\.com\/api\/(v\d+\/)?webhooks\/\d{15,25}\/[\w-]{40,120}$/;
+function alertView(on) { $('alert').hidden = false; $('alertOff').hidden = on; $('alertOn').hidden = !on; }
+function alertMsg(k, bad) { const m = $('alMsg'); m.dataset.k = k || ''; m.dataset.t = k || ''; if (!k) delete m.dataset.t; m.textContent = k ? t(k) : ''; m.className = 'msg' + (bad ? ' err' : ''); }
+async function loadAlert() {
+  try { alertView((await arpc('commission_alert_state')).on); }
+  catch (e) { $('alert').hidden = true; if (e.status !== 404) console.warn(e); } // 404: commission_alerts.sql not run yet
+}
+async function testResult() {
+  for (let i = 0; i < 10; i++) {
+    await new Promise(r => setTimeout(r, 1000));
+    const s = await arpc('commission_alert_state'); if (s.test !== 'wait') return s.test;
+  }
+  return 'wait';
+}
+async function alertJob(job) {
+  for (const k of ['alOn', 'alTest', 'alOff']) $(k).disabled = true;
+  try { await job(); }
+  catch (e) { console.error(e); alertMsg(/check constraint/.test(e.message) ? 'alBadUrl' : /slow down/.test(e.message) ? 'cmSlow' : 'cmActFail', true); }
+  finally { for (const k of ['alOn', 'alTest', 'alOff']) $(k).disabled = false; }
+}
+$('alOn').onclick = () => alertJob(async () => {
+  const url = $('hook').value.trim().replace(/[?#].*$/, '');
+  if (!HOOK.test(url)) return alertMsg('alBadUrl', true);
+  alertMsg('alWait'); await arpc('commission_alert_set', { p_url: url, p_lang: LANG });
+  const s = await testResult();
+  if (s === 'bad') { await arpc('commission_alert_set', { p_url: '' }); return alertMsg('alGone', true); }
+  $('hook').value = ''; alertView(true); alertMsg(s === 'ok' ? 'alOk' : 'alSlow');
+});
+$('alTest').onclick = () => alertJob(async () => {
+  alertMsg('alWait'); await arpc('commission_alert_test'); const s = await testResult();
+  alertMsg({ ok: 'alOk', bad: 'alGoneOn' }[s] || 'alSlow', s === 'bad');
+});
+$('alOff').onclick = () => { if (confirm(t('alConfirmOff'))) alertJob(async () => { await arpc('commission_alert_set', { p_url: '' }); alertView(false); alertMsg(''); }); };
 
 async function start() {
   Auth.load();
@@ -137,7 +173,7 @@ async function start() {
       return;
     }
     mine = data[0]; $('reg').hidden = true; $('studio').hidden = false; profile();
-    const [{ data: w }] = await Promise.all([acall('/rest/v1/commission_works?select=id,path,caption&artist_id=eq.' + user.id + '&order=sort_no.asc,created_at.desc'), loadInbox()]);
+    const [{ data: w }] = await Promise.all([acall('/rest/v1/commission_works?select=id,path,caption&artist_id=eq.' + user.id + '&order=sort_no.asc,created_at.desc'), loadInbox(), loadAlert()]);
     works = w; savedOrder = w.map(x => x.id); worksView();
   } catch (e) {
     if (e.status === 401) return signedOut(t('expired'));
@@ -147,7 +183,7 @@ async function start() {
 
 setupLang(() => { if (mine) { profile(); worksView(); inboxView(); } });
 $('login').onclick = () => Auth.login();
-$('logout').onclick = async () => { await Auth.logout(); signedOut(''); };
+$('logout').onclick = async () => { await Auth.logout(); setUnread(0); signedOut(''); };
 $('register').onclick = async () => {
   $('register').disabled = true;
   try { await arpc('commission_register'); await start(); }

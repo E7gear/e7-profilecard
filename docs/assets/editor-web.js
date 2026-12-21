@@ -23,6 +23,9 @@
   document.title = w('title');
   for (const e of document.querySelectorAll('[data-w]')) e.textContent = w(e.dataset.w);
   q('wbTool').href = ZIP;
+  // Unread commission news: this page has no network access, so show what the last gallery page found.
+  const unread = () => { let n = 0; try { n = +localStorage.getItem('e7pc-unread') || 0; } catch {} document.querySelector('[data-w=commission]').classList.toggle('unread-dot', n > 0); };
+  unread(); addEventListener('storage', unread);
   q('wbLang').textContent = LANG === 'en' ? '한국어' : 'English';
   // Language: the editor's text is fixed at load, so save the choice and reload (the card is kept in localStorage).
   q('wbLang').onclick = () => { try { localStorage.setItem('e7pc-lang', LANG === 'en' ? 'ko' : 'en'); } catch {} location.reload(); };

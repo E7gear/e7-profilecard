@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hahmlet:wght@400;600;700&amp;family=Noto+Sans+KR:wght@400;500;700&amp;family=Cormorant+Garamond:wght@500;600&amp;display=swap">
-<link rel="stylesheet" href="assets/style.css?v=43e68cf2c3">
+<link rel="stylesheet" href="assets/style.css?v=ea336938c8">
 </head>
 <body>
 <header class="top">
@@ -76,6 +76,20 @@
     </div>
     <div class="cm-list" id="inbox"></div>
   </section>
+  <section class="panel cm-alert" id="alert" hidden>
+    <h2 data-t="alH"></h2>
+    <p data-t="alLead"></p>
+    <div id="alertOff">
+      <details class="cm-how"><summary data-t="alHow"></summary><ol><li data-t="al1"></li><li data-t="al2"></li><li data-t="al3"></li><li data-t="al4"></li></ol></details>
+      <label class="f" for="hook" data-t="alUrl"></label>
+      <div class="cm-hook"><input type="text" id="hook" class="full" maxlength="300" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://discord.com/api/webhooks/…"><button class="btn primary" id="alOn" type="button" data-t="alOn"></button></div>
+      <p class="muted cm-small" data-t="alKeep"></p>
+    </div>
+    <div id="alertOn" hidden>
+      <div class="send-row"><b class="cm-on" data-t="alIsOn"></b><button class="btn" id="alTest" type="button" data-t="alTest"></button><button class="btn danger" id="alOff" type="button" data-t="alOff"></button></div>
+    </div>
+    <p class="msg" id="alMsg" role="status"></p>
+  </section>
   <div class="cm-cols">
     <section class="panel cm-form">
       <h2 data-t="cmProfile"></h2>
@@ -107,8 +121,8 @@
 </main>
 <footer class="wrap"><span>Profile Card Gallery · <a href="https://github.com/E7gear/e7-profilecard" target="_blank" rel="noopener">GitHub</a> · <a href="terms.html" data-t="navTerms"></a></span><span data-t="unofficial"></span></footer>
 <script src="assets/data.js?v=313bad2ce7"></script>
-<script src="assets/core.js?v=50f34fcca5"></script>
-<script src="assets/commission.js?v=aea65a377b"></script>
-<script src="assets/studio.js?v=472c47cdd1"></script>
+<script src="assets/core.js?v=7e8e73a838"></script>
+<script src="assets/commission.js?v=1b24132920"></script>
+<script src="assets/studio.js?v=dda50f368d"></script>
 </body>
 </html>

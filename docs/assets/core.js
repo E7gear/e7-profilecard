@@ -15,6 +15,7 @@ const $ = id => document.getElementById(id);
 
 const TXT = {
   unofficial: ['비공식 팬 프로젝트입니다. Epic Seven © Smilegate / Super Creative.', 'Unofficial fan project. Epic Seven © Smilegate / Super Creative.'],
+  unreadN: ['안 읽은 소식 {n}개', '{n} unread'],
   navGallery: ['작품', 'Works'], navUpload: ['작품 등록', 'Submit'], navEditor: ['편집기', 'Editor'], navGuide: ['제작 안내', 'How it works'], navCommission: ['커미션', 'Commissions'],
   navTool: ['Windows 도구 내려받기', 'Download the Windows tool'], navToolRest: [' 도구 내려받기', ' tool'],
   mainMenu: ['주 메뉴', 'Main menu'], menu: ['메뉴 열기', 'Open menu'], order: ['정렬', 'Sort'],
@@ -74,7 +75,7 @@ const TXT = {
   viewTerms: ["이용약관 보기","View terms"],
   useOnly: ["받은 설계는 본인 프로필 꾸미기에만 사용할 수 있으며, 이용 책임은 받은 사람에게 있습니다. 재배포·판매는 금지합니다.","Downloaded designs are for your own profile only, and you are responsible for how you use them. No redistribution or sales."],
   tmTitle: ["이용약관","Terms of use"],
-  tmLead: ["Profile Card Gallery는 게임사와 관계없는 비공식 팬 프로젝트입니다. 작품을 등록하거나 내려받으면 아래 내용에 동의한 것으로 봅니다. 시행일 2026년 12월 19일.", "Profile Card Gallery is an unofficial fan project, not affiliated with the game publisher. By submitting or downloading works you accept these terms. Effective 19 December 2026."],
+  tmLead: ["Profile Card Gallery는 게임사와 관계없는 비공식 팬 프로젝트입니다. 작품을 등록하거나 내려받으면 아래 내용에 동의한 것으로 봅니다. 시행일 2026년 12월 21일.", "Profile Card Gallery is an unofficial fan project, not affiliated with the game publisher. By submitting or downloading works you accept these terms. Effective 21 December 2026."],
   tm1h: ["1. 이용 범위","1. Scope"],
   tm1: ["이 갤러리는 등록자가 공유를 허락한 프로필 카드 설계를 보여 주고, 다른 이용자가 본인 프로필에 사용할 수 있게 합니다. 작품의 권리는 등록자와 원작자에게 있습니다.","The gallery displays profile card designs that uploaders have chosen to share, for other users to use on their own profiles. Rights stay with the uploaders and original creators."],
   tm2h: ["2. 등록할 수 있는 작품","2. What you may submit"],
@@ -119,6 +120,7 @@ function applyText() {
   for (const b of document.querySelectorAll('#lang,.lang2')) b.textContent = LANG === 'en' ? '한국어' : 'English';
   for (const z of document.querySelectorAll('#toolZip,.toolZip2')) z.href = LANG === 'en' ? CFG.zipEn : CFG.zipKo;
   themeLabel();
+  if (setUnread.n) setUnread(setUnread.n);
 }
 function themeLabel() {
   const b = $('theme'); if (!b) return;
@@ -231,6 +233,76 @@ async function api(path, { method = 'GET', body, token, prefer } = {}) {
   return { data, range: r.headers.get('content-range') };
 }
 const REST = '/rest/v1/' + CFG.table;
+
+// ---------- artist sign-in (Discord, kept in localStorage with refresh) ----------
+const AKEY = 'e7pc-artist-session';
+const Auth = {
+  s: null, error: '',
+  load() {
+    const h = new URLSearchParams(location.hash.slice(1));
+    if (h.get('access_token')) {
+      this.save({ token: h.get('access_token'), refresh: h.get('refresh_token') || '', exp: (+h.get('expires_at') || Date.now() / 1000 + 3000) * 1000 });
+      history.replaceState(null, '', location.pathname + location.search);
+    } else if (h.get('error_description') || h.get('error')) {
+      this.error = h.get('error_description') || h.get('error');
+      history.replaceState(null, '', location.pathname + location.search);
+    }
+    return this.read();
+  },
+  // Always re-read: another tab may have refreshed the session or signed out.
+  read() { try { this.s = JSON.parse(localStorage.getItem(AKEY)); } catch { /* keep what we have */ } return this; },
+  save(s) { this.s = s; try { localStorage.setItem(AKEY, JSON.stringify(s)); } catch {} },
+  clear() { this.s = null; try { localStorage.removeItem(AKEY); } catch {} },
+  async token() {
+    const s = this.read().s; if (!s || !s.token) return null;
+    if (s.exp > Date.now() + 60000) return s.token;
+    // one tab refreshes at a time: a refresh token used twice signs the artist out
+    return navigator.locks ? navigator.locks.request('e7pc-artist-refresh', () => this.renew()) : this.renew();
+  },
+  async renew() {
+    const s = this.read().s; if (!s || !s.token) return null;
+    if (s.exp > Date.now() + 60000) return s.token;
+    if (!s.refresh) { this.clear(); return null; }
+    try {
+      const { data } = await api('/auth/v1/token?grant_type=refresh_token', { method: 'POST', body: { refresh_token: s.refresh } });
+      this.save({ token: data.access_token, refresh: data.refresh_token || s.refresh, exp: (data.expires_at ? data.expires_at * 1000 : Date.now() + (data.expires_in || 3600) * 1000) });
+      return this.s.token;
+    } catch (e) { if (e.status === 400 || e.status === 401) this.clear(); return null; }
+  },
+  login() {
+    location.href = CFG.url + '/auth/v1/authorize?provider=discord&redirect_to=' + encodeURIComponent(location.origin + location.pathname + location.search);
+  },
+  async logout() { const tk = await this.token(); this.clear(); if (tk) try { await api('/auth/v1/logout', { method: 'POST', token: tk }); } catch {} },
+};
+// API call as the signed-in artist; a 401 clears the session.
+async function acall(path, opt = {}) {
+  const token = await Auth.token();
+  if (!token) { const e = Error('signed out'); e.status = 401; throw e; }
+  try { return await api(path, { ...opt, token }); }
+  catch (e) { if (e.status === 401) Auth.clear(); throw e; }
+}
+const arpc = (name, body) => acall('/rest/v1/rpc/' + name, { method: 'POST', body: body || {} }).then(r => r.data);
+
+// ---------- unread requests and chats (dot on the Commissions menu) ----------
+const UNREAD = 'e7pc-unread';
+function setUnread(n) {
+  try { if (n) localStorage.setItem(UNREAD, String(n)); else localStorage.removeItem(UNREAD); } catch {} // editor.html shows this value
+  for (const a of document.querySelectorAll('.mainnav a[href="artists.html"], .menu-panel a[href="artists.html"], #studioLink, .menu > summary')) {
+    a.classList.toggle('unread-dot', n > 0);
+    const base = a.dataset.t ? t(a.dataset.t) : t('menu');
+    if (n) a.setAttribute('aria-label', base + ' · ' + t('unreadN', { n })); else if (a.dataset.aria) a.setAttribute('aria-label', base); else a.removeAttribute('aria-label');
+  }
+  setUnread.n = n;
+}
+async function checkUnread() {
+  if (!Auth.read().s) { if (setUnread.n !== 0) setUnread(0); return; }
+  try { const n = await arpc('commission_unread'); setUnread(Number.isFinite(n) ? n : 0); }
+  catch (e) { if (e.status === 401) setUnread(0); }
+}
+window.addEventListener('load', () => {
+  checkUnread(); setInterval(() => { if (!document.hidden) checkUnread(); }, 60000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) checkUnread(); });
+});
 
 // ---------- small helpers ----------
 function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }

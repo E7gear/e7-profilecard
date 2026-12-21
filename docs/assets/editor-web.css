@@ -9,6 +9,7 @@
 .wb-nav a{padding:6px 10px;border-radius:8px;color:var(--muted)!important}
 .wb-nav a:hover{background:var(--chip);color:var(--ink)!important}
 .wb-nav a[aria-current=page]{color:var(--accent)!important;font-weight:700}
+.wb-nav a.unread-dot::after{content:"";display:inline-block;width:8px;height:8px;margin-left:5px;border-radius:50%;background:#e0364a;vertical-align:middle}
 .wb-note{margin-left:auto;color:var(--muted);font-size:13px;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .wb-tool{color:var(--accent)!important;font-weight:600;font-size:13px;flex:none}
 .wb-tool:hover{text-decoration:underline!important}

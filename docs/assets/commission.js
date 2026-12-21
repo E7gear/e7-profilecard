@@ -96,6 +96,21 @@ Object.assign(TXT, {
   cmDelWork: ['삭제', 'Delete'], cmConfirmDelWork: ['이 작품을 삭제할까요?', 'Delete this work?'],
   cmInbox: ['받은 의뢰', 'Requests'], cmTabWaiting: ['대기', 'Waiting'], cmTabActive: ['진행 중', 'In progress'], cmTabClosed: ['끝남', 'Closed'],
   cmInboxEmpty: ['의뢰가 없습니다.', 'No requests.'], cmNew: ['새 소식', 'New'],
+  alH: ['디스코드 알림', 'Discord alerts'],
+  alLead: ['새 의뢰, 새 메시지, 의뢰 취소를 내 디스코드 채널로 알려 드립니다. 알림에는 의뢰 제목만 들어가고 의뢰 내용과 대화는 보내지 않습니다.', 'Get new requests, new messages and cancellations in your own Discord channel. Alerts contain only the request title, never its text or the chat.'],
+  alHow: ['웹훅 주소 만드는 방법 (PC 디스코드에서)', 'How to get a webhook URL (Discord on a PC)'],
+  al1: ['디스코드에서 나만 쓰는 서버를 하나 만듭니다. 이미 있으면 그대로 쓰면 됩니다.', 'In Discord, create a server just for yourself, or use one you already have.'],
+  al2: ['알림을 받을 채널 옆 톱니바퀴(채널 편집)를 누릅니다.', 'Click the gear (Edit Channel) next to the channel that should get the alerts.'],
+  al3: ['연동 → 웹후크 만들기 → 새 웹후크를 누릅니다.', 'Go to Integrations → Create Webhook → New Webhook.'],
+  al4: ['만들어진 웹후크를 눌러 웹후크 URL 복사를 누르고 아래에 붙여 넣습니다.', 'Open the new webhook, press Copy Webhook URL and paste it below.'],
+  alKeep: ['이 주소를 아는 사람은 누구나 그 채널에 글을 보낼 수 있으니 다른 사람에게 알려 주지 마세요. 저장한 뒤에는 이 화면에도 다시 보이지 않습니다.', 'Anyone with this URL can post to that channel, so keep it private. Once saved it is never shown again, not even here.'],
+  alUrl: ['웹훅 주소', 'Webhook URL'], alOn: ['알림 켜기', 'Turn on'], alTest: ['시험 알림 보내기', 'Send a test'], alOff: ['알림 끄기', 'Turn off'],
+  alIsOn: ['알림이 켜져 있습니다.', 'Alerts are on.'], alConfirmOff: ['디스코드 알림을 끌까요? 다시 켜려면 웹훅 주소를 새로 붙여 넣어야 합니다.', 'Turn off Discord alerts? You will need to paste the webhook URL again to turn them back on.'],
+  alWait: ['시험 알림을 보내는 중…', 'Sending a test…'], alOk: ['시험 알림이 디스코드에 도착했습니다.', 'The test alert reached Discord.'],
+  alBadUrl: ['디스코드 웹훅 주소가 아닙니다. https://discord.com/api/webhooks/ 로 시작하는 주소를 붙여 넣어 주세요.', 'That is not a Discord webhook URL. Paste one that starts with https://discord.com/api/webhooks/'],
+  alGone: ['디스코드에 없는 웹훅 주소입니다. 주소를 다시 복사해 붙여 넣어 주세요.', 'Discord does not know this webhook. Copy the URL again and paste it.'],
+  alGoneOn: ['웹훅이 지워진 것 같습니다. 알림을 끄고 새 주소로 다시 켜 주세요.', 'The webhook seems to have been deleted. Turn alerts off and on again with a new URL.'],
+  alSlow: ['디스코드의 답을 확인하지 못했습니다. 채널에 시험 알림이 왔는지 봐 주세요.', 'No answer from Discord yet. Please check the channel for the test alert.'],
   cmLeave: ['작가 등록 해지', 'Leave'], cmConfirmLeave: ['작가 등록을 해지할까요? 소개, 작품, 받은 의뢰와 대화가 모두 지워지며 되돌릴 수 없습니다.', 'Leave? Your profile, works, requests and chats are all deleted. This cannot be undone.'],
   cmLeft: ['작가 등록을 해지했습니다.', 'You have left.'],
   cmSignedAs: ['{n} 으로 로그인함', 'Signed in as {n}'],
@@ -111,8 +126,8 @@ Object.assign(TXT, {
 });
 // Terms: the commission section is 10, so changes become 11; privacy mentions what commissions store.
 TXT.tm10h = ['11. 약관 변경', '11. Changes'];
-TXT.tm9 = [TXT.tm9[0] + ' 커미션 작가로 등록하면 디스코드 고유 번호·사용자명·프로필 사진이 작가 소개에 공개되며, 디스코드 로그인으로 받은 이메일은 공개하지 않습니다. 의뢰할 때는 닉네임, 의뢰 내용과 참고 이미지를 받습니다.',
-  TXT.tm9[1] + ' If you register as a commission artist, your Discord ID number, username and avatar are shown on your profile; the email from Discord sign-in is never shown. Requests store your nickname, request text and reference images.'];
+TXT.tm9 = [TXT.tm9[0] + ' 커미션 작가로 등록하면 디스코드 고유 번호·사용자명·프로필 사진이 작가 소개에 공개되며, 디스코드 로그인으로 받은 이메일은 공개하지 않습니다. 의뢰할 때는 닉네임, 의뢰 내용과 참고 이미지를 받습니다. 작가가 디스코드 알림을 켜면 웹훅 주소를 저장하고, 새 소식이 있을 때 의뢰 제목을 그 작가의 디스코드 채널로 보냅니다.',
+  TXT.tm9[1] + ' If you register as a commission artist, your Discord ID number, username and avatar are shown on your profile; the email from Discord sign-in is never shown. Requests store your nickname, request text and reference images. If an artist turns on Discord alerts, their webhook URL is stored and request titles are sent to their Discord channel.'];
 
 const PORTFOLIO = 'commission-portfolio';
 const workUrl = path => CFG.url + '/storage/v1/object/public/' + PORTFOLIO + '/' + path.split('/').map(encodeURIComponent).join('/');
@@ -216,44 +231,3 @@ function viewImage(src) {
   if (!d.open) d.showModal();
 }
 
-// ---------- artist sign-in (Discord, kept in localStorage with refresh) ----------
-const AKEY = 'e7pc-artist-session';
-const Auth = {
-  s: null, error: '',
-  load() {
-    const h = new URLSearchParams(location.hash.slice(1));
-    if (h.get('access_token')) {
-      this.save({ token: h.get('access_token'), refresh: h.get('refresh_token') || '', exp: (+h.get('expires_at') || Date.now() / 1000 + 3000) * 1000 });
-      history.replaceState(null, '', location.pathname + location.search);
-    } else if (h.get('error_description') || h.get('error')) {
-      this.error = h.get('error_description') || h.get('error');
-      history.replaceState(null, '', location.pathname + location.search);
-    }
-    try { this.s = JSON.parse(localStorage.getItem(AKEY)); } catch { this.s = null; }
-    return this;
-  },
-  save(s) { this.s = s; try { localStorage.setItem(AKEY, JSON.stringify(s)); } catch {} },
-  clear() { this.s = null; try { localStorage.removeItem(AKEY); } catch {} },
-  async token() {
-    const s = this.s; if (!s || !s.token) return null;
-    if (s.exp > Date.now() + 60000) return s.token;
-    if (!s.refresh) { this.clear(); return null; }
-    try {
-      const { data } = await api('/auth/v1/token?grant_type=refresh_token', { method: 'POST', body: { refresh_token: s.refresh } });
-      this.save({ token: data.access_token, refresh: data.refresh_token || s.refresh, exp: (data.expires_at ? data.expires_at * 1000 : Date.now() + (data.expires_in || 3600) * 1000) });
-      return this.s.token;
-    } catch (e) { if (e.status === 400 || e.status === 401) this.clear(); return null; }
-  },
-  login() {
-    location.href = CFG.url + '/auth/v1/authorize?provider=discord&redirect_to=' + encodeURIComponent(location.origin + location.pathname + location.search);
-  },
-  async logout() { const tk = await this.token(); this.clear(); if (tk) try { await api('/auth/v1/logout', { method: 'POST', token: tk }); } catch {} },
-};
-// API call as the signed-in artist; a 401 clears the session.
-async function acall(path, opt = {}) {
-  const token = await Auth.token();
-  if (!token) { const e = Error('signed out'); e.status = 401; throw e; }
-  try { return await api(path, { ...opt, token }); }
-  catch (e) { if (e.status === 401) Auth.clear(); throw e; }
-}
-const arpc = (name, body) => acall('/rest/v1/rpc/' + name, { method: 'POST', body: body || {} }).then(r => r.data);

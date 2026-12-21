@@ -16,14 +16,14 @@ function artistCard(a) {
     pics.append(cell);
   }
   const tags = el('div', 'cm-card-tags'); tags.append(methodChip(a.method)); box.append(head, tags, pics);
-  if (a.bio) { const p = el('p', 'cm-card-bio', a.bio.replace(/\s+/g, ' ').slice(0, 120)); box.append(p); }
+  if (a.bio) { const p = el('p', 'cm-card-bio', a.bio.replace(/\s+/g, ' ').slice(0, 600)); box.append(p); }
   return box;
 }
 // The operator is not a commission artist: one slim row above the list, for bugs and questions.
 function staffRow(a) {
   const box = el('a', 'cm-card cm-staff'); box.href = 'artist.html?id=' + encodeURIComponent(a.user_id);
   const who = el('div', 'cm-card-who'), top = el('div', 'cm-staff-name'); top.append(el('b', '', a.display_name), roleChip(a));
-  who.append(top, el('small', 'muted', '@' + a.discord_name)); if (a.bio) who.append(el('p', 'cm-card-bio', a.bio.replace(/\s+/g, ' ').slice(0, 160)));
+  who.append(top, el('small', 'muted', '@' + a.discord_name)); if (a.bio) who.append(el('p', 'cm-card-bio', a.bio.replace(/\s+/g, ' ').slice(0, 600)));
   const go = el('span', 'btn', t(a.open ? 'cmStaffGo' : 'cmClosed')); box.append(avatar(a, 48), who, go); return box;
 }
 function render() {

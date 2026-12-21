@@ -195,9 +195,16 @@ textarea{width:100%;resize:vertical;line-height:1.6}
 .editf{margin-top:8px}
 .editf .dbtns{margin-top:12px}
 
+/* header: never wrap a label; tighten first, then switch to the menu button */
+.mainnav a,.brand-name span,.dl-app{white-space:nowrap}
+@media (min-width:1001px) and (max-width:1180px){
+  .dl-text,.brand-name span{display:none}
+  .top .wrap{gap:12px}.mainnav{margin-left:4px}.mainnav a{padding:10px}
+}
+@media (max-width:1000px){.mainnav,.dl-text{display:none}.menu{display:block}}
+@media (max-width:660px){.brand-name span{display:none}.brand-name b{font-size:20px}.top .wrap{gap:10px}}
+@media (max-width:350px){.top .wrap .brand-name b{font-size:16px}}
 @media (max-width:880px){
-  .mainnav,.dl-text{display:none}
-  .menu{display:block}
   .steps{grid-template-columns:repeat(2,minmax(0,1fr))}
   .dwrap{grid-template-columns:1fr}
   .dleft{position:static;max-width:420px;width:100%;margin-inline:auto}
@@ -205,7 +212,6 @@ textarea{width:100%;resize:vertical;line-height:1.6}
   .chips{flex-wrap:wrap;overflow:visible}
 }
 @media (max-width:560px){
-  .brand-name span{display:none}
   .brand-name b{font-size:20px}
   .top .wrap{gap:10px}
   .dl-app{display:none}

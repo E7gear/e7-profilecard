@@ -13,7 +13,7 @@
     replace: ['편집 중인 카드를 갤러리 작품으로 바꿀까요?\n(되돌리기로 지금 카드로 돌아올 수 있어요)', 'Replace the card you are editing with this gallery work?\n(Undo brings your current card back.)'],
     opened: ['갤러리 작품을 열었어요.', 'Opened the gallery work.'],
     themeOn: ['야간 모드', 'Night mode'], themeOff: ['밝은 모드', 'Light mode'],
-    title: ['편집기 · Profile Card Gallery', 'Editor · Profile Card Gallery'],
+    title: ['Epic Seven Profile Card Editor | 에픽세븐 프로필 카드 편집기', 'Epic Seven Profile Card Editor | 에픽세븐 프로필 카드 편집기'],
   };
   const ZIP = 'https://github.com/E7gear/e7-profilecard/releases/latest/download/E7ProfileCard-Windows.zip';
   const w = k => W[k][LANG === 'en' ? 1 : 0];

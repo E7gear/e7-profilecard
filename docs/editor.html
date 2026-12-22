@@ -2,7 +2,16 @@
 <html lang="ko"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://e7gear.goatcounter.com; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
-<title>Epic Seven · Profile card editor</title>
+<title>Epic Seven Profile Card Editor | 에픽세븐 프로필 카드 편집기</title>
+<meta name="description" content="Design your Epic Seven profile card in the browser and save it as PNG or JSON. 브라우저에서 프로필 카드를 만들고 저장하세요.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Profile Card Gallery">
+<meta property="og:title" content="Epic Seven Profile Card Editor | 에픽세븐 프로필 카드 편집기">
+<meta property="og:description" content="Design your Epic Seven profile card in the browser and save it as PNG or JSON. 브라우저에서 프로필 카드를 만들고 저장하세요.">
+<meta property="og:image" content="https://e7gear.github.io/e7-profilecard/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <style>
 *{box-sizing:border-box}body{margin:0;font:15px/1.5 "Malgun Gothic",system-ui,sans-serif;color:#302937;background:#f7f4ef;word-break:keep-all;font-variant-numeric:tabular-nums}
 main{margin:0;padding:14px 18px 10px;height:100vh;display:flex;flex-direction:column}main>*{flex:none}header,.row,.between{display:flex;gap:8px;align-items:center;flex-wrap:wrap}header,.between{justify-content:space-between}header{padding:0 0 10px;border-bottom:1px solid #dcd3ca;margin-bottom:10px}
@@ -704,5 +713,5 @@ function bind(){
  const p=start||blank();validate(p);layers=p.layers.map(fix);texts=(p.texts||[]).map(fixText);$('name').value=p.sourceName||'';sel=-1;
  render();fitZoom()
 })().catch(e=>$('error').textContent='Error · '+e.message)
-</script><script src="assets/editor-web.js?v=3cb790f4ad"></script>
+</script><script src="assets/editor-web.js?v=e8724166ee"></script>
 </body></html>

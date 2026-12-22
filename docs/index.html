@@ -23,7 +23,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hahmlet:wght@400;600;700&amp;family=Noto+Sans+KR:wght@400;500;700&amp;family=Cormorant+Garamond:wght@500;600&amp;display=swap">
-<link rel="stylesheet" href="assets/style.css?v=69728691d7">
+<link rel="stylesheet" href="assets/style.css?v=9dba9eae2d">
 </head>
 <body>
 <header class="top">
@@ -62,6 +62,7 @@
 </header>
 <main>
 <section class="wrap works" id="works">
+  <button class="notice-bar" id="noticeBar" type="button"><b data-t="noticeTag"></b><span data-t="noticeTitle"></span><i data-t="noticeOpen"></i></button>
   <div class="works-head"><h1 data-t="works"></h1><span id="count"></span></div>
   <div class="tools">
     <label class="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input type="search" id="q" data-ph="search" data-aria="search"></label>
@@ -87,8 +88,17 @@
 </section>
 </main>
 <footer class="wrap"><span>Profile Card Gallery · <a href="https://github.com/E7gear/e7-profilecard" target="_blank" rel="noopener">GitHub</a> · <a href="terms.html" data-t="navTerms"></a> · <a href="contact.html" data-t="navContact"></a></span><span data-t="unofficial"></span></footer>
+<dialog class="notice" id="notice" aria-labelledby="noticeH">
+  <div class="eyebrow">Notice · 2026.12.22</div>
+  <h2 id="noticeH" data-t="noticeTitle"></h2>
+  <p data-t="notice1"></p>
+  <ul><li><span data-t="noticeA"></span> <a href="https://www.bandainamcoent.co.jp/info/" target="_blank" rel="noopener" data-t="noticeSrc"></a></li><li><span data-t="noticeB"></span> <a href="https://www.kodansha.co.jp/inquiry/business/secondary-use/copyright/jp" target="_blank" rel="noopener" data-t="noticeSrc"></a></li><li><span data-t="noticeC"></span> <a href="https://www.shogakukan.co.jp/picture" target="_blank" rel="noopener" data-t="noticeSrc"></a></li></ul>
+  <p data-t="notice2"></p>
+  <p data-t="notice3"></p>
+  <div class="dbtns"><a class="btn big" href="contact.html" data-t="navContact"></a><button class="btn primary big" id="noticeOk" type="button" data-t="noticeOk"></button></div>
+</dialog>
 <script src="assets/data.js?v=313bad2ce7"></script>
-<script src="assets/core.js?v=e59a070d47"></script>
-<script src="assets/gallery.js?v=4a124bae1a"></script>
+<script src="assets/core.js?v=fe4b13c4dd"></script>
+<script src="assets/gallery.js?v=e0de8d6abb"></script>
 </body>
 </html>

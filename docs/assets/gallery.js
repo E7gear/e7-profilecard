@@ -92,7 +92,7 @@ $('more').onclick = () => load(false);
 window.addEventListener('hashchange', openFromHash);
 load(true); openFromHash();
 // Site notice: opens by itself once per visitor. Change NOTICE_ID when the notice changes, so everyone sees the new one.
-const NOTICE_ID = '2026-12-22b', NOTICE_KEY = 'e7pc-notice', notice = $('notice');
+const NOTICE_ID = '2026-12-23', NOTICE_KEY = 'e7pc-notice', notice = $('notice');
 notice.addEventListener('close', () => { try { localStorage.setItem(NOTICE_KEY, NOTICE_ID); } catch {} });
 notice.addEventListener('click', e => { if (e.target === notice) notice.close(); });
 $('noticeOk').onclick = () => notice.close();

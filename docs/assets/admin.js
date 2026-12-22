@@ -1,6 +1,7 @@
 'use strict';
 const SKEY = 'e7pc-admin-session';
-let token = null, status = 'pending', rows = [];
+const PAGE = 100;
+let token = null, status = 'pending', rows = [], seq = 0;
 
 function session() {
   const h = new URLSearchParams(location.hash.slice(1));
@@ -77,20 +78,30 @@ function artistRow(a) {
   acts.append(view, hide); box.append(avatar(a, 72), info, acts); return box;
 }
 async function list() {
+  const my = ++seq; // a newer tab click cancels this load
   $('state').textContent = t('loading'); $('list').replaceChildren();
   if (status === 'artists') {
     try {
       const { data } = await call('/rest/v1/rpc/commission_admin_artists', { method: 'POST', body: {} });
+      if (my !== seq) return;
       $('list').replaceChildren(...data.map(artistRow)); $('state').textContent = data.length ? '' : t('cmNoArtists');
     } catch (e) { console.error(e); if (token) $('state').textContent = t('loadFail'); }
     return;
   }
   try {
     const order = status === 'pending' ? 'asc' : 'desc';
-    const [{ data }] = await Promise.all([call(REST + '?select=id,created_at,title,author,note,card,shapes,status,downloads&status=eq.' + status + '&order=created_at.' + order + '&limit=200'), ready]);
-    rows = data; $('list').replaceChildren(...rows.map(row));
+    await ready; rows = [];
+    // Load every card, one page at a time. Paging by the last loaded card (not by offset) stays correct when cards are changed meanwhile.
+    for (let last = null, more = true; more;) {
+      const op = order === 'asc' ? 'gt' : 'lt';
+      const after = last ? '&or=' + encodeURIComponent('(created_at.' + op + '."' + last.created_at + '",and(created_at.eq."' + last.created_at + '",id.' + op + '.' + last.id + '))') : '';
+      const { data } = await call(REST + '?select=id,created_at,title,author,note,card,shapes,status,downloads&status=eq.' + status + after + '&order=created_at.' + order + ',id.' + order + '&limit=' + PAGE);
+      if (my !== seq) return;
+      rows.push(...data); $('list').append(...data.map(row));
+      last = data[data.length - 1]; more = data.length === PAGE;
+    }
     $('state').textContent = rows.length ? '' : t('nothing');
-  } catch (e) { if (token) $('state').textContent = t('loadFail'); }
+  } catch (e) { console.error(e); if (token && my === seq) $('state').textContent = t('loadFail'); }
 }
 async function start() {
   token = session();

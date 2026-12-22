@@ -64,7 +64,7 @@ function artistRow(a) {
   info.children[1].append(badge(a), roleChip(a), statusChip(a.open ? 'open' : 'closed')); info.children[1].lastChild.textContent = t(a.open ? 'cmOpen' : 'cmClosed');
   if (a.bio) info.append(el('div', 'note', a.bio.slice(0, 300)));
   const acts = el('div', 'acts');
-  const view = el('a', 'btn', t('view')); view.href = 'artist.html?id=' + encodeURIComponent(a.user_id); view.target = '_blank'; view.rel = 'noopener';
+  const view = el('a', 'btn', t('view')); view.href = pageOf(a.user_id); view.target = '_blank'; view.rel = 'noopener';
   const hide = el('button', 'btn ' + (a.hidden ? 'primary' : 'danger'), t(a.hidden ? 'cmUnhide' : 'cmHide'));
   hide.onclick = async () => {
     hide.disabled = true;

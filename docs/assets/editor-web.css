@@ -17,5 +17,6 @@
 #webbar .wb-btn:hover{background:var(--chip)}
 @media(min-width:821px){main{height:calc(100vh - 46px)!important}}
 @media(max-width:1100px){.wb-note{display:none}.wb-tool{margin-left:auto}}
+@media(max-width:940px){.wb-nav .wb-contact{display:none}}
 @media(max-width:700px){#webbar{gap:8px;padding:0 10px}.wb-brand b,.wb-tool{display:none}.wb-nav a{padding:6px 6px}#webbar .wb-btn{padding:4px 8px}#wbTheme{margin-left:auto}}
 @media(max-width:480px){#webbar{gap:4px;padding:0 8px;overflow-x:auto}.wb-brand img{width:22px;height:22px}.wb-nav{gap:0}.wb-nav a{padding:6px 5px;font-size:13px}#webbar .wb-btn{padding:3px 7px;font-size:12px}}

@@ -44,7 +44,7 @@ function profile() {
   document.querySelector('.cm-method-pick').hidden = isStaff(mine); // the operator takes inquiries, not commissions
   for (const r of document.querySelectorAll('input[name=method]')) r.checked = r.value === mine.method;
   $('dname').value = mine.display_name; $('bio').value = mine.bio;
-  $('myPage').href = 'artist.html?id=' + encodeURIComponent(mine.user_id);
+  $('myPage').href = pageOf(mine.user_id);
   $('hiddenNote').hidden = !mine.hidden;
 }
 const GRIP = '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="9" cy="5" r="2"/><circle cx="15" cy="5" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="9" cy="19" r="2"/><circle cx="15" cy="19" r="2"/></svg>';

@@ -14,7 +14,7 @@ Object.assign(TXT, {
   m_handHelp: ['AI 없이 직접 손으로 제작하는 작가입니다.', 'Makes work by hand, without AI.'],
   m_aiHelp: ['제작에 AI를 사용하는 작가입니다.', 'Uses AI in their work.'],
   cmStaff: ['운영자', 'Operator'], cmStaffHelp: ['이 갤러리를 운영하는 계정입니다. 이 표시는 운영자 계정에만 붙습니다.', 'This account runs the gallery. Only the operator has this mark.'],
-  cmStaffGo: ['문의 보내기', 'Contact'], cmStaffOpen: ['문의 받는 중', 'Open'],
+  cmStaffOpen: ['문의 받는 중', 'Open'],
   cmAll: ['전체', 'All'], cmFilter: ['제작 방식', 'How they make it'],
   fMethod: ['제작 방식', 'How you make your work'],
   fMethodHelp: ['AI를 일부라도 쓰면 "AI 제작"을 골라 주세요. 의뢰자가 작가를 고를 때 보이며, 사실과 다르게 표시하면 숨김 처리될 수 있습니다.', 'If you use AI at all, choose "AI-made". Requesters see this; false labels can get you hidden.'],
@@ -186,8 +186,11 @@ const STAFF = '791d5f39-7d51-4863-a847-85a772079b99';
 const isStaff = a => (a.user_id || a.id) === STAFF;
 const STAFF_TXT = {
   cmEyebrow: ['Support', 'Support'], cmOpen: ['문의 받는 중', 'Open'],
+  cmMine: ['내가 보낸 문의', 'My messages'], cmMineNote: ['이 브라우저에서 보낸 문의만 보입니다.', 'Only messages sent from this browser are shown.'], cmFrom: ['운영자에게 보낸 문의', 'To the operator'],
+  cmNotFound: ['지금은 문의를 받을 수 없습니다', 'Contact is not available right now'], cmNotFoundSub: ['GitHub Issues로 알려 주세요.', 'Please use GitHub Issues instead.'],
+  st_pending: ['확인 대기', 'Waiting'],
   cmReqTitle: ['문의하기', 'Contact the operator'],
-  cmReqLead: ['로그인 없이 보낼 수 있습니다. 보내면 이 문의만의 개인 링크가 생기고, 그 링크로 답변을 확인합니다. 그림 의뢰는 다른 작가에게 보내 주세요.', 'No sign-in needed. You get a private link to read the reply. For commissions, please choose an artist instead.'],
+  cmReqLead: ['로그인 없이 보낼 수 있습니다. 보내면 이 문의만의 개인 링크가 생기고, 그 링크로 답변을 확인합니다. 그림 의뢰는 커미션 메뉴에서 작가에게 보내 주세요.', 'No sign-in needed. You get a private link to read the reply. For artwork, please pick an artist under Commissions.'],
   cmClosedNote: ['지금은 문의를 받지 않습니다.', 'Not taking inquiries right now.'],
   fReqTitle: ['문의 제목', 'Subject'], fReqBody: ['문의 내용', 'Message'],
   fReqBodyPh: ['버그라면 어떤 화면에서 무엇을 했을 때 생겼는지 적어 주세요. 작품 삭제 요청은 작품 링크를 함께 적어 주세요.', 'For a bug, tell us the page and what you did. For a removal request, include the link to the work.'],
@@ -209,7 +212,10 @@ const STAFF_TXT = {
   'sys_artist:cancelled': ['운영자가 문의를 취소했습니다.', 'The operator cancelled the inquiry.'],
 };
 // Pages about the operator say "inquiry" instead of "commission".
-function staffTexts(a) { if (isStaff(a) && TXT.cmSend !== STAFF_TXT.cmSend) { Object.assign(TXT, STAFF_TXT); applyText(); } }
+function staffTexts(a) { if (isStaff(a) && TXT.cmSend !== STAFF_TXT.cmSend) { Object.assign(TXT, STAFF_TXT); applyText(); } else return;
+  for (const n of document.querySelectorAll('.mainnav a, .menu-panel a')) { if (n.getAttribute('href') === 'contact.html') n.setAttribute('aria-current', 'page'); else n.removeAttribute('aria-current'); }
+}
+const pageOf = id => id === STAFF ? 'contact.html' : 'artist.html?id=' + encodeURIComponent(id);
 function roleChip(a) {
   if (!isStaff(a)) return methodChip(a.method);
   const c = el('span', 'cm-method m-staff', t('cmStaff')); c.title = t('cmStaffHelp'); return c;
@@ -248,6 +254,31 @@ function myRequests() { try { const v = JSON.parse(localStorage.getItem(MINE)); 
 function rememberRequest(x) {
   const list = myRequests().filter(r => r.token !== x.token); list.unshift(x);
   try { localStorage.setItem(MINE, JSON.stringify(list.slice(0, 50))); } catch {}
+}
+// The requests above, with their current status. Inquiries to the operator show on the contact page, the rest on the commission page.
+async function showMine(staffSide) {
+  const ours = r => r.to ? (r.to === STAFF) === staffSide : !staffSide; // older entries do not say who they went to until the room is read
+  const rows = myRequests().map(r => {
+    const a = el('a', 'cm-mine-row'); a.href = 'room.html#k=' + r.token; a.hidden = !ours(r);
+    const st = el('span', 'cm-status', '…');
+    a.append(el('b', '', r.title), el('small', 'muted', t('cmFrom', { a: r.artist }) + ' · ' + fmtDate(r.at)), st);
+    return { r, a, st };
+  });
+  const sync = () => { $('mine').hidden = !rows.some(x => !x.a.hidden); };
+  $('mineList').replaceChildren(...rows.map(x => x.a)); sync();
+  for (const x of rows.filter(x => !x.r.to || !x.a.hidden).slice(0, 10)) {
+    try {
+      const room = await rpc('commission_room', { p_token: x.r.token, p_after: 2147483647 });
+      if (!x.r.to) {
+        x.r.to = room.artist.id; x.a.hidden = !ours(x.r);
+        try { localStorage.setItem(MINE, JSON.stringify(myRequests().map(r => r.token === x.r.token ? { ...r, to: x.r.to } : r))); } catch {}
+      }
+      x.st.replaceWith(statusChip(room.request.status));
+    } catch (e) {
+      if (/not found/.test(e.message)) { forgetRequest(x.r.token); x.a.hidden = true; } else x.st.remove();
+    }
+    sync();
+  }
 }
 function forgetRequest(token) { try { localStorage.setItem(MINE, JSON.stringify(myRequests().filter(r => r.token !== token))); } catch {} }
 const roomLink = token => location.origin + location.pathname.replace(/[^/]*$/, '') + 'room.html#k=' + token;

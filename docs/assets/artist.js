@@ -1,13 +1,15 @@
 'use strict';
 // One artist's page: Discord-verified badge, bio, works, and the request form (no sign-in for requesters).
-const ID = new URLSearchParams(location.search).get('id') || '';
+// contact.html is the same page for the operator's account; the old address of that account leads there.
+const CONTACT = 'contact' in document.body.dataset, ID = CONTACT ? STAFF : new URLSearchParams(location.search).get('id') || '';
+if (!CONTACT && ID === STAFF) location.replace('contact.html');
 let artist = null, works = [], refs = [], sent = null;
 
 function msg(text, kind) { $('rmsg').textContent = text || ''; $('rmsg').className = 'msg' + (kind ? ' ' + kind : ''); }
 function show() {
   const a = artist; if (!a) return;
   staffTexts(a);
-  document.title = a.display_name + ' · ' + t('navCommission') + ' · Profile Card Gallery';
+  document.title = (CONTACT ? t('navContact') : a.display_name + ' · ' + t('navCommission')) + ' · Profile Card Gallery';
   $('ava').replaceChildren(avatar(a, 96));
   $('name').textContent = a.display_name;
   const chip = statusChip(a.open ? 'open' : 'closed'); chip.textContent = t(a.open ? 'cmOpen' : 'cmClosed');
@@ -19,7 +21,7 @@ function show() {
     b.onclick = () => viewImage(workUrl(w.path));
     return b;
   }));
-  $('works').parentElement.hidden = isStaff(a) && !works.length;
+  $('works').parentElement.hidden = CONTACT; // the contact page is only for inquiries
   if (!works.length) $('works').replaceChildren(el('p', 'muted', t('cmNoWorks')));
   $('closedNote').hidden = a.open || !!sent; $('form').hidden = !a.open || !!sent; $('sent').hidden = !sent;
   thumbs();
@@ -54,11 +56,11 @@ async function send() {
     const res = await rpc('commission_new', { p_artist: artist.user_id, p_name: name.slice(0, 30), p_title: title.slice(0, 60), p_body: body.slice(0, 2000), p_images: images });
     localStorage.setItem('e7pc-last-request', String(Date.now()));
     localStorage.setItem('e7pc-author', name);
-    rememberRequest({ token: res.token, title: title.slice(0, 60), artist: artist.display_name, at: new Date().toISOString() });
+    rememberRequest({ token: res.token, title: title.slice(0, 60), artist: artist.display_name, to: artist.user_id, at: new Date().toISOString() });
     sent = res; $('slink').value = roomLink(res.token); $('sopen').href = 'room.html#k=' + res.token;
     refs.forEach(r => URL.revokeObjectURL(r.url)); refs = [];
     $('rtitle').value = ''; $('rbody').value = ''; $('ragree').checked = false; msg('');
-    show(); $('sent').scrollIntoView({ block: 'nearest' }); $('slink').select();
+    show(); if (CONTACT) showMine(true); $('sent').scrollIntoView({ block: 'nearest' }); $('slink').select();
   } catch (e) {
     console.error(e);
     const m = e.message || '';
@@ -81,7 +83,8 @@ async function load() {
   }
 }
 
-setupLang(show);
+if (CONTACT) staffTexts({ id: STAFF });
+setupLang(() => { show(); if (CONTACT) showMine(true); });
 $('rname').value = localStorage.getItem('e7pc-author') || '';
 $('rpick').onclick = () => $('rfile').click();
 $('rfile').onchange = async e => { const f = [...e.target.files]; e.target.value = ''; await addFiles(f); };
@@ -91,4 +94,4 @@ for (const ev of ['dragover', 'drop']) $('form').addEventListener(ev, e => {
   if (!e.dataTransfer || ![...e.dataTransfer.types].includes('Files')) return;
   e.preventDefault(); if (ev === 'drop') addFiles([...e.dataTransfer.files]);
 });
-load();
+load(); if (CONTACT) showMine(true);

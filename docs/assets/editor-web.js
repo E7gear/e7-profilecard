@@ -4,7 +4,7 @@
 // Editor -> upload: this leaves the card in 'e7pc-upload-draft' for upload.js.
 (function () {
   const W = {
-    gallery: ['작품', 'Works'], upload: ['작품 등록', 'Submit'], editor: ['편집기', 'Editor'], commission: ['커미션', 'Commissions'],
+    gallery: ['작품', 'Works'], upload: ['작품 등록', 'Submit'], editor: ['편집기', 'Editor'], commission: ['커미션', 'Commissions'], contact: ['문의', 'Contact'],
     gameNote: ['게임 배치는 Windows 프로그램에서 해요', 'Placing in the game needs the Windows tool'],
     tool: ['프로그램 받기', 'Get the tool'],
     toUpload: ['갤러리에 올리기', 'Submit to gallery'],

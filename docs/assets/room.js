@@ -33,7 +33,7 @@ function header() {
   document.title = r.title + ' · ' + t('cmRoom') + ' · Profile Card Gallery';
   $('rtitle').textContent = r.title;
   const meta = $('rmeta'); meta.replaceChildren(statusChip(r.status));
-  const to = el('a', 'cm-to', a.display_name); to.href = 'artist.html?id=' + encodeURIComponent(a.id);
+  const to = el('a', 'cm-to', a.display_name); to.href = pageOf(a.id);
   meta.append(to, badge(a), roleChip(a), el('span', 'muted', t('cmBy', { n: r.requester_name }) + ' · ' + fmtDate(r.created_at)));
   linkify($('rbody'), r.body);
   $('private').hidden = room.role !== 'requester';
@@ -87,7 +87,7 @@ async function poll(now) {
     room = { ...next, messages: undefined };
     if (first) {
       $('state').replaceChildren(); $('page').hidden = false;
-      if (TOKEN && !myRequests().some(x => x.token === TOKEN)) rememberRequest({ token: TOKEN, title: room.request.title, artist: room.artist.display_name, at: room.request.created_at });
+      if (TOKEN && !myRequests().some(x => x.token === TOKEN)) rememberRequest({ token: TOKEN, title: room.request.title, artist: room.artist.display_name, to: room.artist.id, at: room.request.created_at });
     }
     header(); refsView(); addMessages(next.messages); if (first && !TOKEN) checkUnread();
   } catch (e) { busy = false; return fail(e); }

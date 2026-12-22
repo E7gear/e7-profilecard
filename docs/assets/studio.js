@@ -15,11 +15,35 @@ async function storage(method, path, blob) {
   if (!r.ok) throw Object.assign(Error('storage ' + r.status + ' ' + await r.text()), { status: r.status });
 }
 
+function availView() {
+  for (const b of $('avail').children) b.setAttribute('aria-pressed', String(!!b.dataset.open === mine.open));
+  $('avail').firstElementChild.textContent = t(isStaff(mine) ? 'cmStaffOpen' : 'cmOpen');
+  $('availBox').classList.toggle('is-open', mine.open);
+  $('availH').textContent = t(!mine.open ? 'cmAvailOffH' : isStaff(mine) ? 'cmAvailStaffH' : 'cmAvailOnH');
+  $('availNote').textContent = t(mine.open ? 'cmAvailOn' : 'cmAvailOff', { s: $('avail').firstElementChild.textContent });
+}
+// Saves at once and touches nothing else, so unsaved text in the profile form stays.
+async function setOpen(open) {
+  if (open === mine.open) return;
+  const m = document.querySelector('input[name=method]:checked'), body = { open };
+  if (open && !mine.method) {
+    if (!m) { toast(t('cmNeedMethod')); document.querySelector('.cm-method-pick').scrollIntoView({ block: 'center' }); document.querySelector('input[name=method]').focus({ preventScroll: true }); return; }
+    body.method = m.value;
+  }
+  const btns = [...$('avail').children]; for (const b of btns) b.disabled = true;
+  try {
+    const { data } = await acall('/rest/v1/commission_artists?user_id=eq.' + mine.user_id, { method: 'PATCH', body, prefer: 'return=representation' });
+    if (!data || data.length !== 1) throw Error('no row');
+    mine = data[0]; availView(); $('myBadge').replaceChildren(avatar(mine, 40), badge(mine), roleChip(mine));
+    toast(t('cmAvailSaved', { s: btns[mine.open ? 0 : 1].textContent }));
+  } catch (e) { console.error(e); toast(t('cmActFail')); } finally { for (const b of btns) b.disabled = false; }
+}
 function profile() {
+  availView();
   $('myBadge').replaceChildren(avatar(mine, 40), badge(mine), roleChip(mine));
   document.querySelector('.cm-method-pick').hidden = isStaff(mine); // the operator takes inquiries, not commissions
   for (const r of document.querySelectorAll('input[name=method]')) r.checked = r.value === mine.method;
-  $('dname').value = mine.display_name; $('bio').value = mine.bio; $('open').checked = mine.open;
+  $('dname').value = mine.display_name; $('bio').value = mine.bio;
   $('myPage').href = 'artist.html?id=' + encodeURIComponent(mine.user_id);
   $('hiddenNote').hidden = !mine.hidden;
 }
@@ -195,9 +219,8 @@ $('refresh').onclick = async () => {
 };
 $('save').onclick = async () => {
   const m = document.querySelector('input[name=method]:checked');
-  const body = { display_name: $('dname').value.trim().slice(0, 30), bio: $('bio').value.trim().slice(0, 1500), open: $('open').checked, method: m ? m.value : null };
+  const body = { display_name: $('dname').value.trim().slice(0, 30), bio: $('bio').value.trim().slice(0, 1500), method: m ? m.value : null };
   if (!body.display_name) return toast(t('cmNeed'));
-  if (body.open && !body.method) return toast(t('cmNeedMethod'));
   $('save').disabled = true;
   try {
     const { data } = await acall('/rest/v1/commission_artists?user_id=eq.' + mine.user_id, { method: 'PATCH', body, prefer: 'return=representation' });
@@ -220,6 +243,7 @@ $('wfile').onchange = async e => {
   }
   m.textContent = '';
 };
+for (const b of $('avail').children) b.onclick = () => setOpen(!!b.dataset.open);
 for (const b of $('tabs').querySelectorAll('button')) b.onclick = () => { tab = b.dataset.s; inboxView(); };
 $('leave').onclick = async () => {
   if (!confirm(t('cmConfirmLeave'))) return;

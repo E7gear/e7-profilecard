@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hahmlet:wght@400;600;700&amp;family=Noto+Sans+KR:wght@400;500;700&amp;family=Cormorant+Garamond:wght@500;600&amp;display=swap">
-<link rel="stylesheet" href="assets/style.css?v=ec2b32c11d">
+<link rel="stylesheet" href="assets/style.css?v=9097973169">
 </head>
 <body>
 <header class="top">
@@ -90,6 +90,17 @@
     </div>
     <p class="msg" id="alMsg" role="status"></p>
   </section>
+  <section class="panel cm-avail" id="availBox" aria-labelledby="availH">
+    <span class="cm-lamp" aria-hidden="true"></span>
+    <div class="cm-avail-text">
+      <h2 id="availH"></h2>
+      <p id="availNote"></p>
+    </div>
+    <div class="cm-seg" id="avail" role="group" data-aria="cmAvail">
+      <button type="button" data-open="1" aria-pressed="false"></button>
+      <button type="button" data-open="" data-t="cmClosed" aria-pressed="false"></button>
+    </div>
+  </section>
   <div class="cm-cols">
     <section class="panel cm-form">
       <h2 data-t="cmProfile"></h2>
@@ -104,7 +115,6 @@
       </fieldset>
       <label class="f" for="bio" data-t="fBio"></label>
       <textarea id="bio" rows="7" maxlength="1500" data-ph="fBioPh"></textarea>
-      <label class="agree"><input type="checkbox" id="open"><span data-t="fOpen"></span></label>
       <div class="send-row"><button class="btn primary" id="save" type="button" data-t="cmSave"></button><a class="btn" id="myPage" href="#" data-t="cmMyPage"></a><button class="btn ghost" id="refresh" type="button" data-t="cmRefresh"></button></div>
     </section>
     <section class="cm-sec">
@@ -122,7 +132,7 @@
 <footer class="wrap"><span>Profile Card Gallery · <a href="https://github.com/E7gear/e7-profilecard" target="_blank" rel="noopener">GitHub</a> · <a href="terms.html" data-t="navTerms"></a></span><span data-t="unofficial"></span></footer>
 <script src="assets/data.js?v=313bad2ce7"></script>
 <script src="assets/core.js?v=7e8e73a838"></script>
-<script src="assets/commission.js?v=33cd5b9e0b"></script>
-<script src="assets/studio.js?v=c8da0de43c"></script>
+<script src="assets/commission.js?v=703cb8b242"></script>
+<script src="assets/studio.js?v=4bcf28104a"></script>
 </body>
 </html>

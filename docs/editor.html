@@ -26,6 +26,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
 .stage.hand,.stage.hand .art,.stage.hand .art.refmove{cursor:grab}.stage.panning,.stage.panning .art{cursor:grabbing}
 .art{display:block;position:absolute;left:0;top:0;width:378px;aspect-ratio:21/31;background:#29222c;outline:1px solid #38293766;box-shadow:0 6px 26px #2a1c2733;touch-action:none;cursor:crosshair}
 .art.refmove{cursor:move}
+#over{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}
 .zoom{margin-bottom:8px;font-size:13px}.zoom button{padding:2px 10px;min-height:30px}#zoomVal{width:72px;text-align:center;font-weight:700;padding:3px 6px}
 .box{background:#fffefa;border:1px solid #e5dbd2;border-radius:13px;padding:14px 16px;margin-bottom:12px}
 .shapes{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}.shapes button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 2px;font-size:11.5px;line-height:1.2}.shapes img{width:30px;height:30px;background:#463442;border-radius:6px;padding:4px}
@@ -39,6 +40,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
 #layers{max-height:340px;overflow:auto;border:1px solid #eee3da;border-radius:8px;margin-top:8px}
 #layers>div{user-select:none;display:flex;gap:7px;align-items:center;padding:3px 6px 3px 8px;cursor:pointer;font-size:13px;border-bottom:1px solid #f1e9e2}
 #layers>div.sel{background:#402b39;color:white}#layers>div.grp{background:#e9dce4}#layers>div.hid>span,#layers>div.hid>img,#layers>div.hid>i{opacity:.35}
+#layers>div.inf{padding-left:20px;box-shadow:inset 10px 0 0 #933c4a2e}#layers>div.fold{font-weight:700}#layers>div.fold>svg{width:17px;height:17px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}#layers>div.fold.hid>svg{opacity:.35}
 #layers i{width:14px;height:14px;border-radius:3px;border:1px solid #0003;flex:none}#layers img{width:18px;height:18px;background:#463442;border-radius:4px;padding:2px}
 #layers span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #layers input{flex:1;min-width:0;height:24px;padding:0 6px;font-size:13px;border-radius:5px;background:#fffefa;color:#302937;user-select:text}
@@ -71,7 +73,7 @@ dialog{width:min(580px,94vw);border:none;border-radius:16px;padding:22px;backgro
 .art.drop{outline:3px solid #933c4a}
 .dock .under{margin-top:0}.help h3{font-size:13px;margin:14px 0 4px;color:#893844;letter-spacing:.5px}.help h3:first-child{margin-top:0}.help table{width:100%;border-collapse:collapse;font-size:13px;line-height:1.4}.help th,.help td{padding:5px 8px;text-align:left;vertical-align:top;border-bottom:1px solid #eee3da}.help th{width:46%;font-weight:700;white-space:normal}.help tr:last-child>*{border-bottom:0}
 
-.order{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}#pLayers .order button{padding:3px 2px;min-height:30px;font-size:12px}
+.order{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}#pLayers .order.two{grid-template-columns:1fr 1fr;margin-top:4px}#pLayers .order button{padding:3px 2px;min-height:30px;font-size:12px}
 #keysDlg{width:min(620px,94vw);max-height:88vh;overflow:auto}#keysDlg h3{font-size:13px;margin:14px 0 4px;color:#893844}#keysDlg .note{margin-bottom:4px}
 .krow{display:grid;grid-template-columns:minmax(0,1fr) minmax(120px,auto) 32px 32px;gap:6px;align-items:center;padding:4px 0;border-bottom:1px solid #8883;font-size:14px}
 #keysDlg .krow button{min-height:30px;padding:2px 8px}#keysDlg .krow .kset{font-weight:700}#keysDlg .kset.wait{background:#933c4a;border-color:#933c4a;color:#fff}
@@ -120,7 +122,7 @@ button.on{background:var(--solid);border-color:var(--solid);color:var(--solid-fg
 <div role="alert" class="error" id="error"></div>
 <div class="grid" id="grid"><aside class="dock" id="dockL" data-col="L"></aside><div class="split" id="splitL" title=""></div><section class="left">
 <div class="row zoom"><span class="note" data-t="zoom"></span><button id="zoomOut" aria-label="-">−</button><input type="text" id="zoomVal" value="100%" inputmode="decimal"><button id="zoomIn" aria-label="+">+</button><button id="zoomFit" data-t="zoomFit"></button><button id="zoom100" data-t="zoom100"></button><button id="hand" data-t="hand"></button></div>
-<div class="stage" id="stage"><canvas class="art" id="art" width="840" height="1240"></canvas></div>
+<div class="stage" id="stage"><canvas class="art" id="art" width="840" height="1240"></canvas><canvas id="over" aria-hidden="true"></canvas></div>
 <div class="under row"><label><input type="checkbox" id="guides" checked> <span data-t="guides"></span></label><label><input type="checkbox" id="showHidden"> <span data-t="showHidden"></span></label></div>
 <div class="box panel under" id="pRef"><div class="phead between"><h2 data-t="refTitle"></h2></div><div class="row"><button id="refLoad" data-t="refLoad"></button><label><input type="checkbox" id="refShow" checked disabled> <span data-t="refShow"></span></label><button id="refMove" data-t="refMove" disabled></button><button id="refReset" data-t="refReset" disabled></button><button id="refClear" data-t="refClear" disabled></button></div>
 <div class="refgrid"><span data-t="refAlpha"></span><input type="range" id="refAlpha" min="5" max="100" value="45" disabled><output id="refAlphaVal">45%</output>
@@ -146,7 +148,7 @@ button.on{background:var(--solid);border-color:var(--solid);color:var(--solid-fg
 <div class="row" style="margin-top:6px"><button id="flip" data-t="flip"></button><button id="mirror" data-t="mirror"></button></div>
 <div id="group" class="row"></div>
 </div>
-<div class="box panel" id="pLayers"><div class="phead between"><h2 data-t="layers"></h2><span class="note" data-t="layersNote"></span></div><div class="order"><button data-ord="top" data-t="top"></button><button data-ord="up" data-t="up"></button><button data-ord="down" data-t="down"></button><button data-ord="bottom" data-t="bottom"></button></div><div id="layers"></div></div>
+<div class="box panel" id="pLayers"><div class="phead between"><h2 data-t="layers"></h2><span class="note" data-t="layersNote"></span></div><div class="order"><button data-ord="top" data-t="top"></button><button data-ord="up" data-t="up"></button><button data-ord="down" data-t="down"></button><button data-ord="bottom" data-t="bottom"></button></div><div class="order two"><button id="folder" data-t="folderMake"></button><button id="unfolder" data-t="folderOut"></button></div><div id="layers"></div></div>
 <div class="box panel" id="pHelp"><div class="phead between"><h2 data-t="help"></h2></div><div class="help" id="helpBody"></div><p class="note" data-t="help4" style="margin-top:10px"></p></div>
 </aside></div><div id="dropLine"></div></main>
 <dialog id="dialog"><h2 data-t="pasteTitle"></h2><textarea id="raw" spellcheck="false"></textarea><div class="error" id="parseError"></div><div class="row"><button class="primary" id="apply" data-t="load"></button><button id="close" data-t="cancel"></button></div></dialog>
@@ -186,24 +188,25 @@ keysClose:['닫기','Close'],keysReset:['모두 기본값으로','Reset all'],kW
 kMoved:['{k}: "{a}"에서 빼고 여기에 넣었습니다.','{k} was taken from "{a}" and set here.'],kBad:['이 키는 쓸 수 없습니다. 다른 키를 눌러 주세요.','This key cannot be used. Press another one.'],kHold:['화면 이동은 Ctrl·Alt·Shift 없이 키 하나만 쓸 수 있습니다.','Panning needs a single key without Ctrl, Alt or Shift.'],
 kgOrder:['레이어 순서','Layer order'],kgEdit:['편집','Editing'],kgView:['화면','View'],kPan:['누르고 있는 동안 화면 이동','Pan while held down'],kText:['텍스트 입력','Type a text'],
 kRename:['레이어 이름 바꾸기','Rename the layer'],renameTip:['두 번 누르면 이름을 바꿀 수 있습니다','Double-click to rename'],
+folder:['폴더','Folder'],folderMake:['📁 폴더로 묶기','📁 Make folder'],folderOut:['폴더 풀기','Remove folder'],folderTip:['고른 도형을 폴더 하나로 묶습니다. 폴더는 편집기에서만 쓰이고 게임에는 올라가지 않습니다.','Puts the selected shapes in one folder. Folders are for the editor only and are not placed in the game.'],outTip:['폴더만 없애고 도형은 그대로 둡니다.','Removes only the folder and keeps its shapes.'],kRenameF:['폴더 이름 바꾸기','Rename the folder'],
 kDup:['복제 (바로 옆에)','Duplicate (just beside)'],kCopy:['복사','Copy'],kCut:['잘라내기','Cut'],kPaste:['붙여넣기','Paste'],kAll:['모두 선택','Select all'],kIn:['확대','Zoom in'],kOut:['축소','Zoom out'],
 };
 const t=k=>TXT[k][LANG==='en'?1:0];
-const HELP=[["도형·텍스트 추가", "Adding shapes and text", [["도형 버튼 누르기", "카드 가운데에 추가", "Click a shape button", "Adds it at the center of the card"], ["도형 버튼을 카드로 끌기", "놓은 자리에 추가", "Drag a shape button onto the card", "Adds it where you drop it"], ["글자 입력 → 텍스트 추가", "텍스트 추가 (최대 20개, 항상 도형 위)", "Type → Add text", "Adds text (up to 20, always above shapes)"]]], ["선택 상자", "Selection box", [["상자 안 끌기", "이동", "Drag inside the box", "Move"], ["왼쪽 위·오른쪽 아래 동그라미", "크기 (Shift: 비율 유지)", "Top-left / bottom-right circles", "Resize (Shift keeps the ratio)"], ["변 가운데 화살표", "한 방향만 늘리기·줄이기", "Arrows on the sides", "Stretch one way"], ["왼쪽 아래", "회전 (Shift: 15°씩)", "Bottom-left", "Rotate (Shift: 15° steps)"], ["오른쪽 위 X", "삭제", "Top-right X", "Delete"], ["묶음 상자 (여러 개 선택 시)", "모서리로 묶음 전체 크기, 왼쪽 아래로 묶음 전체 회전 (Shift: 15°씩)", "Group box (several selected)", "Corners resize the whole group, bottom-left rotates it (Shift: 15° steps)"]]], ["선택한 도형", "Selected shape", [["색", "26색 중 고르기", "Color", "Pick one of 26 colors"], ["위치·크기", "중심 X·Y, 너비·높이 숫자 입력", "Position and size", "Type center X/Y, width and height"], ["회전·불투명도", "슬라이더 끌기 또는 숫자 입력 (슬라이더에서 방향키는 1씩)", "Rotation and opacity", "Drag the slider or type a number (arrow keys on a slider step by 1)"], ["순서 버튼", "맨 앞으로 / 한 칸 앞으로 / 한 칸 뒤로 / 맨 뒤로", "Order buttons", "To front / Forward one / Back one / To back"], ["복사 / 삭제", "도형 복사 / 삭제 (묶음은 통째로)", "Copy / Delete", "Copy / delete the shape (a whole group at once)"], ["↔ 좌우 뒤집기", "그 자리에서 좌우로 뒤집기 (묶음은 묶음 가운데 기준)", "↔ Flip", "Flip left-right in place (a group around its center)"], ["대칭 복사", "카드 가운데 세로선 기준으로 반대편에 복사 (얼굴 양쪽 맞추기)", "Mirror copy", "Copy to the other side of the card's center line (both sides of a face)"]]], ["레이어", "Layers", [["줄 누르기", "그 도형 선택", "Click a row", "Select that shape"], ["줄 끌기", "원하는 자리로 순서 옮기기 (묶음 줄은 묶음째, 붉은 선 위치)", "Drag a row", "Move it to another spot in the order (a group row moves the group; red line)"], ["줄 두 번 누르기 · F2", "이름 바꾸기 (Enter 저장, Esc 취소, 비우면 원래 이름)", "Double-click a row · F2", "Rename (Enter saves, Esc cancels, empty restores the default)"], ["▲ / ▼", "한 칸 앞 / 뒤로", "▲ / ▼", "Forward / back one"], ["눈", "숨기기 (편집할 때만, 게임에는 올라감)", "Eye", "Hide (editing only, still placed in the game)"], ["자물쇠", "잠금 (카드 위에서 움직이지 않음)", "Lock", "Lock (cannot be moved on the card)"], ["숨긴 레이어도 흐리게 보기", "숨긴 도형을 흐리게 표시", "Show hidden layers faintly", "Shows hidden shapes faintly"]]], ["여러 도형 묶기", "Grouping", [["Ctrl+클릭", "묶음에 넣기·빼기 (카드나 레이어 목록)", "Ctrl+click", "Add to / remove from the group (card or layer list)"], ["Ctrl+A", "잠그지 않은 도형 모두 선택", "Ctrl+A", "Select all unlocked shapes"], ["끌어서 사각형 그리기", "사각형 안에 다 들어간 도형을 한꺼번에 선택 (Ctrl: 지금 선택에 더하기)", "Drag a box", "Selects the shapes wholly inside it (Ctrl: add to the selection)"], ["사각형을 그릴 수 있는 곳", "카드 바깥 회색 칸, 빈 곳, 잠그거나 숨긴 도형 위 (배경을 잠그면 편함), 또는 Shift+끌기", "Where a box can start", "The grey area around the card, an empty spot, over locked or hidden shapes (lock the background), or Shift+drag"], ["Alt+클릭", "겹친 도형 중 아래 것을 한 번에 하나씩 차례로 선택", "Alt+click", "Steps down through the overlapping shapes, one per click"], ["묶음 끌기", "함께 이동 (색·불투명도·복사·순서·삭제도 한 번에)", "Drag the group", "Move together (color, opacity, copy, order and delete apply to all)"], ["끌지 않고 한 번 누르기", "그 도형 하나만 선택", "Click without dragging", "Select only that shape"], ["Esc / 묶음 풀기", "묶음 해제", "Esc / Ungroup", "Ungroup"]]], ["캔버스 보기", "View", [["Ctrl+휠 · Alt+휠", "마우스 위치를 중심으로 확대·축소", "Ctrl+wheel · Alt+wheel", "Zoom around the mouse"], ["휠 / Shift+휠", "위아래 / 좌우 이동", "Wheel / Shift+wheel", "Scroll up-down / left-right"], ["Space+끌기 · 휠 버튼 끌기 · H", "손 도구로 이동", "Space+drag · wheel-button drag · H", "Pan with the hand tool"], ["Ctrl++ / Ctrl+-", "확대 / 축소", "Ctrl++ / Ctrl+-", "Zoom in / out"], ["Ctrl+0 / Ctrl+1", "화면에 맞춤 / 100% (게임 실제 크기)", "Ctrl+0 / Ctrl+1", "Fit on screen / 100% (game size)"], ["배율 칸", "숫자 입력 후 Enter (25~1200%)", "Zoom box", "Type a number and press Enter (25–1200%)"]]], ["참고 그림", "Reference picture", [["참고 그림 불러오기", "그림 열기 (JSON에는 저장 안 됨)", "Load reference picture", "Open a picture (not saved in the JSON)"], ["투명도 · 확대 슬라이더", "투명도·크기 조절", "Opacity · zoom sliders", "Adjust opacity and size"], ["참고 그림 옮기기", "켜면 끌어서 이동, 휠로 확대·축소", "Move reference", "When on, drag to move and wheel to zoom"], ["처음 크기로 / 빼기", "원래 크기·위치로 / 그림 지우기", "Reset size / Remove", "Original size and spot / remove the picture"]]], ["패널 배치", "Panels", [["제목 줄 끌기", "왼쪽·오른쪽 칸에 놓으면 그 자리에 붙음 (붉은 선)", "Drag a title bar", "Drop in the left or right column to dock there (red line)"], ["칸 밖에 놓기 · ⧉ · 제목 더블클릭", "떠 있는 창으로", "Drop outside · ⧉ · double-click title", "Float the panel"], ["⇲", "원래 칸·자리로", "⇲", "Back to its column and spot"], ["– / +", "접기 / 펼치기", "– / +", "Collapse / expand"], ["캔버스 양옆 막대 끌기", "칸 너비 (더블클릭: 기본 너비)", "Drag the bars beside the canvas", "Column width (double-click: default)"], ["패널 오른쪽 아래 모서리 끌기", "패널 높이", "Drag a panel's bottom-right corner", "Panel height"], ["레이아웃 초기화", "처음 배치로", "Reset layout", "Back to the default layout"]]], ["키보드 (기본 단축키)", "Keyboard (default shortcuts)", [["⌨ 단축키 버튼", "모든 단축키 보기·바꾸기", "⌨ Shortcuts button", "See and change every shortcut"], ["Ctrl+] / Ctrl+[", "한 칸 앞으로 / 한 칸 뒤로", "Ctrl+] / Ctrl+[", "Forward one / back one"], ["Ctrl+Shift+] / Ctrl+Shift+[", "맨 앞으로 / 맨 뒤로", "Ctrl+Shift+] / Ctrl+Shift+[", "To front / to back"], ["M / F", "대칭 복사 / 좌우 뒤집기", "M / F", "Mirror copy / flip"], ["T", "텍스트 입력 칸으로 (Enter로 추가)", "T", "Go to the text box (Enter adds it)"], ["방향키 / Shift+방향키", "1px / 10px 이동", "Arrows / Shift+arrows", "Move 1px / 10px"], ["Delete", "삭제", "Delete", "Delete"], ["Ctrl+D", "복제 (바로 옆에)", "Ctrl+D", "Duplicate (just beside)"], ["Ctrl+C / Ctrl+X / Ctrl+V", "복사 / 잘라내기 / 붙여넣기 (다른 카드에도, 같은 자리에)", "Ctrl+C / Ctrl+X / Ctrl+V", "Copy / cut / paste (also into another card, at the same spot)"], ["Ctrl+Z / Ctrl+Y", "되돌리기 / 다시", "Ctrl+Z / Ctrl+Y", "Undo / redo"], ["Esc", "선택 해제", "Esc", "Clear the selection"]]], ["저장", "Saving", [["PNG 저장", "배율과 상관없이 원래 크기로 저장", "Save PNG", "Always saved at the original size"], ["작업 내용", "자동으로 보관", "Your work", "Kept automatically"], ["쓸 수 있는 것", "게임과 같은 13가지 도형, 26색, 최대 130개", "Allowed", "The game's 13 shapes, 26 colors, up to 130 shapes"]]]];
+const HELP=[["도형·텍스트 추가", "Adding shapes and text", [["도형 버튼 누르기", "카드 가운데에 추가", "Click a shape button", "Adds it at the center of the card"], ["도형 버튼을 카드로 끌기", "놓은 자리에 추가", "Drag a shape button onto the card", "Adds it where you drop it"], ["글자 입력 → 텍스트 추가", "텍스트 추가 (최대 20개, 항상 도형 위)", "Type → Add text", "Adds text (up to 20, always above shapes)"]]], ["선택 상자", "Selection box", [["상자 안 끌기", "이동", "Drag inside the box", "Move"], ["왼쪽 위·오른쪽 아래 동그라미", "크기 (Shift: 비율 유지)", "Top-left / bottom-right circles", "Resize (Shift keeps the ratio)"], ["변 가운데 화살표", "한 방향만 늘리기·줄이기", "Arrows on the sides", "Stretch one way"], ["왼쪽 아래", "회전 (Shift: 15°씩)", "Bottom-left", "Rotate (Shift: 15° steps)"], ["오른쪽 위 X", "삭제", "Top-right X", "Delete"], ["묶음 상자 (여러 개 선택 시)", "모서리로 묶음 전체 크기, 왼쪽 아래로 묶음 전체 회전 (Shift: 15°씩)", "Group box (several selected)", "Corners resize the whole group, bottom-left rotates it (Shift: 15° steps)"], ["카드 밖으로 나간 상자", "바깥 회색 칸에서도 보이고, 동그라미를 그대로 잡아 크기·회전 조절", "Box outside the card", "Stays visible on the grey area, and its circles still work there"]]], ["선택한 도형", "Selected shape", [["색", "26색 중 고르기", "Color", "Pick one of 26 colors"], ["위치·크기", "중심 X·Y, 너비·높이 숫자 입력", "Position and size", "Type center X/Y, width and height"], ["회전·불투명도", "슬라이더 끌기 또는 숫자 입력 (슬라이더에서 방향키는 1씩)", "Rotation and opacity", "Drag the slider or type a number (arrow keys on a slider step by 1)"], ["순서 버튼", "맨 앞으로 / 한 칸 앞으로 / 한 칸 뒤로 / 맨 뒤로", "Order buttons", "To front / Forward one / Back one / To back"], ["복사 / 삭제", "도형 복사 / 삭제 (묶음은 통째로)", "Copy / Delete", "Copy / delete the shape (a whole group at once)"], ["↔ 좌우 뒤집기", "그 자리에서 좌우로 뒤집기 (묶음은 묶음 가운데 기준)", "↔ Flip", "Flip left-right in place (a group around its center)"], ["대칭 복사", "카드 가운데 세로선 기준으로 반대편에 복사 (얼굴 양쪽 맞추기)", "Mirror copy", "Copy to the other side of the card's center line (both sides of a face)"]]], ["레이어", "Layers", [["줄 누르기", "그 도형 선택", "Click a row", "Select that shape"], ["Shift+줄 누르기", "먼저 고른 줄부터 누른 줄까지 한꺼번에 선택", "Shift+click a row", "Selects every row from the first one to this one"], ["Alt+줄 누르기 · Ctrl+줄 누르기", "하나씩 골라 넣기·빼기 (고른 것을 함께 끌거나 Delete로 삭제)", "Alt+click · Ctrl+click a row", "Adds or removes one row (then drag them together or press Delete)"], ["줄 끌기", "원하는 자리로 순서 옮기기 (묶음 줄은 묶음째, 붉은 선 위치)", "Drag a row", "Move it to another spot in the order (a group row moves the group; red line)"], ["줄 두 번 누르기 · F2", "이름 바꾸기 (Enter 저장, Esc 취소, 비우면 원래 이름)", "Double-click a row · F2", "Rename (Enter saves, Esc cancels, empty restores the default)"], ["📁 폴더로 묶기 · Ctrl+G", "고른 도형을 폴더로 (편집기에서만, 게임에는 영향 없음)", "📁 Make folder · Ctrl+G", "Puts the selected shapes in a folder (editor only, no effect in the game)"], ["폴더 줄", "누르면 안의 도형 모두 선택, 끌면 통째로 순서 이동, 화살표로 접기·펼치기", "Folder row", "Click selects everything inside, drag moves it all in the order, the arrow folds it"], ["도형 줄을 폴더 안·밖으로 끌기", "폴더에 넣기 / 빼기", "Drag a row in or out of a folder", "Puts it in / takes it out"], ["폴더 풀기 · Ctrl+Shift+G", "폴더만 없애고 도형은 그대로", "Remove folder · Ctrl+Shift+G", "Removes the folder, keeps the shapes"], ["▲ / ▼", "한 칸 앞 / 뒤로", "▲ / ▼", "Forward / back one"], ["눈", "숨기기 (편집할 때만, 게임에는 올라감)", "Eye", "Hide (editing only, still placed in the game)"], ["자물쇠", "잠금 (카드 위에서 움직이지 않음)", "Lock", "Lock (cannot be moved on the card)"], ["숨긴 레이어도 흐리게 보기", "숨긴 도형을 흐리게 표시", "Show hidden layers faintly", "Shows hidden shapes faintly"]]], ["여러 도형 묶기", "Grouping", [["Ctrl+클릭", "묶음에 넣기·빼기 (카드나 레이어 목록)", "Ctrl+click", "Add to / remove from the group (card or layer list)"], ["Ctrl+A", "잠그지 않은 도형 모두 선택", "Ctrl+A", "Select all unlocked shapes"], ["끌어서 사각형 그리기", "사각형 안에 다 들어간 도형을 한꺼번에 선택 (Ctrl: 지금 선택에 더하기)", "Drag a box", "Selects the shapes wholly inside it (Ctrl: add to the selection)"], ["사각형을 그릴 수 있는 곳", "카드 바깥 회색 칸, 빈 곳, 잠그거나 숨긴 도형 위 (배경을 잠그면 편함), 또는 Shift+끌기", "Where a box can start", "The grey area around the card, an empty spot, over locked or hidden shapes (lock the background), or Shift+drag"], ["Alt+클릭", "겹친 도형 중 아래 것을 한 번에 하나씩 차례로 선택", "Alt+click", "Steps down through the overlapping shapes, one per click"], ["묶음 끌기", "함께 이동 (색·불투명도·복사·순서·삭제도 한 번에)", "Drag the group", "Move together (color, opacity, copy, order and delete apply to all)"], ["끌지 않고 한 번 누르기", "그 도형 하나만 선택", "Click without dragging", "Select only that shape"], ["Esc / 묶음 풀기", "묶음 해제", "Esc / Ungroup", "Ungroup"]]], ["캔버스 보기", "View", [["Ctrl+휠 · Alt+휠", "마우스 위치를 중심으로 확대·축소", "Ctrl+wheel · Alt+wheel", "Zoom around the mouse"], ["휠 / Shift+휠", "위아래 / 좌우 이동", "Wheel / Shift+wheel", "Scroll up-down / left-right"], ["Space+끌기 · 휠 버튼 끌기 · H", "손 도구로 이동", "Space+drag · wheel-button drag · H", "Pan with the hand tool"], ["Ctrl++ / Ctrl+-", "확대 / 축소", "Ctrl++ / Ctrl+-", "Zoom in / out"], ["Ctrl+0 / Ctrl+1", "화면에 맞춤 / 100% (게임 실제 크기)", "Ctrl+0 / Ctrl+1", "Fit on screen / 100% (game size)"], ["배율 칸", "숫자 입력 후 Enter (25~1200%)", "Zoom box", "Type a number and press Enter (25–1200%)"]]], ["참고 그림", "Reference picture", [["참고 그림 불러오기", "그림 열기 (JSON에는 저장 안 됨)", "Load reference picture", "Open a picture (not saved in the JSON)"], ["투명도 · 확대 슬라이더", "투명도·크기 조절", "Opacity · zoom sliders", "Adjust opacity and size"], ["참고 그림 옮기기", "켜면 끌어서 이동, 휠로 확대·축소", "Move reference", "When on, drag to move and wheel to zoom"], ["처음 크기로 / 빼기", "원래 크기·위치로 / 그림 지우기", "Reset size / Remove", "Original size and spot / remove the picture"]]], ["패널 배치", "Panels", [["제목 줄 끌기", "왼쪽·오른쪽 칸에 놓으면 그 자리에 붙음 (붉은 선)", "Drag a title bar", "Drop in the left or right column to dock there (red line)"], ["칸 밖에 놓기 · ⧉ · 제목 더블클릭", "떠 있는 창으로", "Drop outside · ⧉ · double-click title", "Float the panel"], ["⇲", "원래 칸·자리로", "⇲", "Back to its column and spot"], ["– / +", "접기 / 펼치기", "– / +", "Collapse / expand"], ["캔버스 양옆 막대 끌기", "칸 너비 (더블클릭: 기본 너비)", "Drag the bars beside the canvas", "Column width (double-click: default)"], ["패널 오른쪽 아래 모서리 끌기", "패널 높이", "Drag a panel's bottom-right corner", "Panel height"], ["레이아웃 초기화", "처음 배치로", "Reset layout", "Back to the default layout"]]], ["키보드 (기본 단축키)", "Keyboard (default shortcuts)", [["⌨ 단축키 버튼", "모든 단축키 보기·바꾸기", "⌨ Shortcuts button", "See and change every shortcut"], ["Ctrl+] / Ctrl+[", "한 칸 앞으로 / 한 칸 뒤로", "Ctrl+] / Ctrl+[", "Forward one / back one"], ["Ctrl+Shift+] / Ctrl+Shift+[", "맨 앞으로 / 맨 뒤로", "Ctrl+Shift+] / Ctrl+Shift+[", "To front / to back"], ["M / F", "대칭 복사 / 좌우 뒤집기", "M / F", "Mirror copy / flip"], ["T", "텍스트 입력 칸으로 (Enter로 추가)", "T", "Go to the text box (Enter adds it)"], ["방향키 / Shift+방향키", "1px / 10px 이동", "Arrows / Shift+arrows", "Move 1px / 10px"], ["Delete", "삭제", "Delete", "Delete"], ["Ctrl+D", "복제 (바로 옆에)", "Ctrl+D", "Duplicate (just beside)"], ["Ctrl+C / Ctrl+X / Ctrl+V", "복사 / 잘라내기 / 붙여넣기 (다른 카드에도, 같은 자리에)", "Ctrl+C / Ctrl+X / Ctrl+V", "Copy / cut / paste (also into another card, at the same spot)"], ["Ctrl+Z / Ctrl+Y", "되돌리기 / 다시", "Ctrl+Z / Ctrl+Y", "Undo / redo"], ["Esc", "선택 해제", "Esc", "Clear the selection"]]], ["저장", "Saving", [["PNG 저장", "배율과 상관없이 원래 크기로 저장", "Save PNG", "Always saved at the original size"], ["작업 내용", "자동으로 보관", "Your work", "Kept automatically"], ["쓸 수 있는 것", "게임과 같은 13가지 도형, 26색, 최대 130개", "Allowed", "The game's 13 shapes, 26 colors, up to 130 shapes"]]]];
 
 const $=k=>document.getElementById(k),can=$('art'),ctx=can.getContext('2d'),names=Object.keys(data.shapes),pal=data.palette;
 const W=378,H=558,BW=840,BH=1240,LIM={w:[10,680],h:[10,1004]},KEY='e7-profile-card-editor',STEPS=[.25,1/3,.5,2/3,1,1.5,2,3,4,5,6,7,8,10,12],ZMIN=.25,ZMAX=12;
 let SX=can.width/W,SY=can.height/H;
 const masks={},alpha={},cache=new Map(),fields=['type','x','y','width','height','rotation','color','opacity'];
-let texts=[],tsel=-1,layers=[],sel=-1,color=pal[0],past=[],future=[],drag=null,ref=null,dragShape=null,dropAt=null,zoom=1,pan=[0,0],moved=false,hand=false,spaceHand=false,panDrag=null,group=new Set(),liveBefore=null;
+let texts=[],tsel=-1,layers=[],sel=-1,color=pal[0],past=[],future=[],drag=null,ref=null,dragShape=null,dropAt=null,zoom=1,pan=[0,0],moved=false,hand=false,spaceHand=false,panDrag=null,group=new Set(),liveBefore=null,folders={},anchor=null; // folders: {id:{name,closed}}, layer.f = id (editor only)
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),r3=n=>Math.round(n*1000)/1000;
 const tfields=['text','x','y','size','rotation','color','opacity','bold'],FONT='Roboto,"Noto Sans KR","Malgun Gothic",sans-serif';
 const hangul=c=>c>='가'&&c<='힣'||c>='ㄱ'&&c<='ㆎ';
 const textLimit=s=>{const a=[...s];return a.some(hangul)&&!a.every(hangul)?14:15};
 const textOk=s=>typeof s==='string'&&!!s.trim()&&!/[\u0000-\u001f\u007f-\u009f]/.test(s)&&![...s].some(c=>c.codePointAt(0)>0xffff)&&[...s].length<=textLimit(s);
 const cleanName=s=>typeof s==='string'?[...s.replace(/[\u0000-\u001f\u007f-\u009f]/g,' ').trim()].slice(0,30).join(''):'';
-const flags=(x,o)=>{const n=cleanName(x.name);if(n)o.name=n;if(x.hide)o.hide=true;if(x.lock)o.lock=true;return o}; // editor-only, never in the saved JSON
-const bare=o=>{const c={...o};delete c.hide;delete c.lock;delete c.name;return c},named=(o,c)=>o.name?{...c,name:o.name}:c;
+const flags=(x,o)=>{const n=cleanName(x.name);if(n)o.name=n;if(x.f)o.f=x.f;if(x.hide)o.hide=true;if(x.lock)o.lock=true;return o}; // editor-only, never in the saved JSON
+const bare=o=>{const c={...o};delete c.hide;delete c.lock;delete c.name;delete c.f;return c},named=(o,c)=>o.name?{...c,name:o.name}:c;
 function fixText(x){const p=Math.round(clamp(x.opacity,.01,1)*100);let r=((x.rotation%360)+360)%360;if(r>=359.9995)r=0;
  return flags(x,{text:x.text,x:clamp(x.x,0,1),y:clamp(x.y,0,1),size:Math.round(clamp(x.size,20,140)),rotation:r,color:x.color.toLowerCase(),opacity:p>=100?1:p/100,bold:!!x.bold})}
 function tfont(x){return(x.bold?'bold ':'')+(x.size*SX)+'px '+FONT}
@@ -267,29 +270,35 @@ function paint(exporting=false){
  if(ref&&$('refShow').checked){ctx.save();ctx.globalAlpha=$('refAlpha').value/100;const k=Math.max(can.width/ref.img.width,can.height/ref.img.height)*ref.scale;
   const w=ref.img.width*k,h=ref.img.height*k;ctx.drawImage(ref.img,(.5+ref.ox)*can.width-w/2,(.5+ref.oy)*can.height-h/2,w,h);ctx.restore()}
  if(dragShape&&dropAt){ctx.save();ctx.globalAlpha=.55;ctx.translate(...dropAt);drawShape(ctx,{type:dragShape,color},100*SX,100*SY);ctx.restore()}
+ over()
+}
+// Selection boxes go on a layer over the whole work area, so they stay visible and usable outside the card.
+function over(){
+ const o=$('over'),st=$('stage'),d=devicePixelRatio||1,ow=Math.round(st.clientWidth*d),oh=Math.round(st.clientHeight*d),c=o.getContext('2d'),k=W*zoom*d/can.width;
+ if(o.width!==ow||o.height!==oh){o.width=ow;o.height=oh}c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,ow,oh);c.setTransform(k,0,0,k,pan[0]*d,pan[1]*d);
  if(drag&&drag.mode==='box'){const u=HS(),x=Math.min(drag.sx,drag.ex),y=Math.min(drag.sy,drag.ey),w=Math.abs(drag.ex-drag.sx),h=Math.abs(drag.ey-drag.sy);
-  ctx.save();ctx.fillStyle='#933c4a22';ctx.fillRect(x,y,w,h);ctx.setLineDash([7*u,5*u]);ctx.lineWidth=2*u;ctx.strokeStyle='#933c4a';ctx.strokeRect(x,y,w,h);ctx.restore()}
+  c.save();c.fillStyle='#933c4a22';c.fillRect(x,y,w,h);c.setLineDash([7*u,5*u]);c.lineWidth=2*u;c.strokeStyle='#933c4a';c.strokeRect(x,y,w,h);c.restore()}
  if(!$('guides').checked)return;
- const u=HS();ctx.save();ctx.setLineDash([8*u,6*u]);ctx.lineWidth=2.5*u;ctx.strokeStyle='#933c4a';
+ const u=HS();c.save();c.setLineDash([8*u,6*u]);c.lineWidth=2.5*u;c.strokeStyle='#933c4a';
  const multi=group.size>1;
- for(const i of group){if(!multi&&i===sel||!layers[i])continue;const g=corners(layers[i]);ctx.beginPath();g.c.forEach((p,j)=>j?ctx.lineTo(...p):ctx.moveTo(...p));ctx.closePath();ctx.stroke()}
- ctx.restore();
+ for(const i of group){if(!multi&&i===sel||!layers[i])continue;const g=corners(layers[i]);c.beginPath();g.c.forEach((p,j)=>j?c.lineTo(...p):c.moveTo(...p));c.closePath();c.stroke()}
+ c.restore();
  // a group gets one box around all of it: corners resize and rotate the whole group, no one-way arrows
  const l=multi?{lock:false}:layers[sel]||texts[tsel];if(!l)return;
- const g=multi?(drag&&drag.gb&&drag.mode==='grot'?gcorners(drag.gb,drag.dang):gcorners(gbox(members()))):corners(l,texts[tsel]?tbox(l):null);ctx.save();ctx.lineWidth=4*u;ctx.strokeStyle='#432343';ctx.beginPath();g.c.forEach((p,i)=>i?ctx.lineTo(...p):ctx.moveTo(...p));ctx.closePath();ctx.stroke();
- ctx.setLineDash([10*u,7*u]);ctx.lineWidth=2.5*u;ctx.strokeStyle=l.lock?'#9a8c94':'#fff3cf';ctx.stroke();ctx.setLineDash([]);
- if(l.lock){ctx.restore();return}
- const at=(p,rot)=>{ctx.save();ctx.translate(...p);ctx.scale(u,u);if(rot)ctx.rotate(rot)};
- const dot=(p,r,fill)=>{at(p);ctx.beginPath();ctx.arc(0,0,r,0,Math.PI*2);ctx.fillStyle=fill;ctx.fill();ctx.lineWidth=3;ctx.strokeStyle='#432343';ctx.stroke();ctx.restore()};
+ const g=multi?(drag&&drag.gb&&drag.mode==='grot'?gcorners(drag.gb,drag.dang):gcorners(gbox(members()))):corners(l,texts[tsel]?tbox(l):null);c.save();c.lineWidth=4*u;c.strokeStyle='#432343';c.beginPath();g.c.forEach((p,i)=>i?c.lineTo(...p):c.moveTo(...p));c.closePath();c.stroke();
+ c.setLineDash([10*u,7*u]);c.lineWidth=2.5*u;c.strokeStyle=l.lock?'#9a8c94':'#fff3cf';c.stroke();c.setLineDash([]);
+ if(l.lock){c.restore();return}
+ const at=(p,rot)=>{c.save();c.translate(...p);c.scale(u,u);if(rot)c.rotate(rot)};
+ const dot=(p,r,fill)=>{at(p);c.beginPath();c.arc(0,0,r,0,Math.PI*2);c.fillStyle=fill;c.fill();c.lineWidth=3;c.strokeStyle='#432343';c.stroke();c.restore()};
  dot(g.c[0],13,'#fff');dot(g.c[2],13,'#fff');
  // delete X (top right)
- dot(g.c[1],15,'#fff');at(g.c[1],g.a);ctx.strokeStyle='#432343';ctx.lineWidth=3.5;ctx.beginPath();ctx.moveTo(-6,-6);ctx.lineTo(6,6);ctx.moveTo(6,-6);ctx.lineTo(-6,6);ctx.stroke();ctx.restore();
+ dot(g.c[1],15,'#fff');at(g.c[1],g.a);c.strokeStyle='#432343';c.lineWidth=3.5;c.beginPath();c.moveTo(-6,-6);c.lineTo(6,6);c.moveTo(6,-6);c.lineTo(-6,6);c.stroke();c.restore();
  // rotate (bottom left)
- dot(g.c[3],15,'#933c4a');at(g.c[3]);ctx.strokeStyle='#fff';ctx.lineWidth=3;ctx.beginPath();ctx.arc(0,0,7,-.3,Math.PI*1.45);ctx.stroke();
- ctx.beginPath();ctx.moveTo(7,-6);ctx.lineTo(7,1);ctx.lineTo(1,-3);ctx.closePath();ctx.fillStyle='#fff';ctx.fill();ctx.restore();
+ dot(g.c[3],15,'#933c4a');at(g.c[3]);c.strokeStyle='#fff';c.lineWidth=3;c.beginPath();c.arc(0,0,7,-.3,Math.PI*1.45);c.stroke();
+ c.beginPath();c.moveTo(7,-6);c.lineTo(7,1);c.lineTo(1,-3);c.closePath();c.fillStyle='#fff';c.fill();c.restore();
  // one-way arrows on each side (shapes only, like the game)
- if(!texts[tsel]&&!multi)g.e.forEach((p,i)=>{dot(p,11,'#fff');at(p,g.a+i*Math.PI/2);ctx.beginPath();ctx.moveTo(0,-5.5);ctx.lineTo(5,3);ctx.lineTo(-5,3);ctx.closePath();ctx.fillStyle='#432343';ctx.fill();ctx.restore()});
- ctx.restore()
+ if(!texts[tsel]&&!multi)g.e.forEach((p,i)=>{dot(p,11,'#fff');at(p,g.a+i*Math.PI/2);c.beginPath();c.moveTo(0,-5.5);c.lineTo(5,3);c.lineTo(-5,3);c.closePath();c.fillStyle='#432343';c.fill();c.restore()});
+ c.restore()
 }
 function preview(){
  const c=$('preview'),g=c.getContext('2d');g.fillStyle='#ebe7e8';g.fillRect(0,0,c.width,c.height);
@@ -300,13 +309,13 @@ function preview(){
   g.font=(tx.bold?'bold ':'')+s+'px '+FONT;const m=g.measureText(tx.text).width;if(m>c.width-20){s*=(c.width-20)/m;g.font=(tx.bold?'bold ':'')+s+'px '+FONT}
   g.translate(c.width/2,c.height/2);g.rotate(tx.rotation*Math.PI/180);g.fillText(tx.text,0,0);g.restore()}
 }
-function store(){try{localStorage.setItem(KEY,JSON.stringify({...project(),layers:layers.map(fix),...(texts.length?{texts:texts.map(fixText)}:{})}))}catch{}}
-function snapshot(){return JSON.stringify({n:$('name').value,l:layers,t:texts})}
+function store(){try{localStorage.setItem(KEY,JSON.stringify({...project(),layers:layers.map(fix),...(texts.length?{texts:texts.map(fixText)}:{}),folders}))}catch{}}
+function snapshot(){return JSON.stringify({n:$('name').value,l:layers,t:texts,...(Object.keys(folders).length?{g:Object.fromEntries(Object.entries(folders).map(([k,f])=>[k,f.name]))}:{})})}
 function commit(before){ if(before!==snapshot()){past.push(before);if(past.length>300)past.shift();future=[]} store();render()}
-function restore(s){const o=JSON.parse(s);$('name').value=o.n;layers=o.l;texts=o.t||[];sel=Math.min(sel,layers.length-1);tsel=Math.min(tsel,texts.length-1);group.clear();store();render()}
+function restore(s){const o=JSON.parse(s);$('name').value=o.n;layers=o.l;texts=o.t||[];folders=Object.fromEntries(Object.entries(o.g||{}).map(([k,name])=>[k,{name,closed:!!(folders[k]&&folders[k].closed)}]));sel=Math.min(sel,layers.length-1);tsel=Math.min(tsel,texts.length-1);group.clear();store();render()}
 function project(){return{version:1,application:'epic-seven-profile-card-studio',sourceName:$('name').value.trim()||t('newName'),canvas:{width:210,height:310},
  options:{maxLayers:130,nativeShapes:true,minSizePixels:10,nativeScaleDimensions:{width:378,height:558}},layers:layers.map(l=>bare(fix(l))),...(texts.length?{texts:texts.map(x=>bare(fixText(x)))}:{})}}
-const ICON={up:'<path d="M6 15l6-6 6 6"/>',down:'<path d="M6 9l6 6 6-6"/>',
+const ICON={right:'<path d="M9 6l6 6-6 6"/>',folder:'<path d="M3 6.5h6.5l2 2.5H21v10.5H3z"/>',up:'<path d="M6 15l6-6 6 6"/>',down:'<path d="M6 9l6 6 6-6"/>',
  eye:'<path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="2.8"/>',
  eyeOff:'<path d="M3 3l18 18M10.6 6.1A10 10 0 0 1 12 6c6.4 0 10 6 10 6a17 17 0 0 1-3.2 3.8M6.5 7.6C3.8 9.3 2 12 2 12s3.6 6.5 10 6.5c1.6 0 3-.4 4.2-1"/>',
  lock:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',unlock:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 7.5-2"/>'};
@@ -314,13 +323,14 @@ function tool(name,title,on,fn,disabled){const b=document.createElement('button'
  b.innerHTML='<svg viewBox="0 0 24 24">'+ICON[name]+'</svg>';if(on)b.className='act';b.disabled=!!disabled;b.onclick=e=>{e.stopPropagation();fn()};return b}
 // Layer names are for the editor only: they travel in the "editor" field, never inside a shape.
 let lastRow={id:'',at:0};
-function rename(isT,i){
+function rename(isT,i){ // isT: true text, false shape, 'f' folder (i = its id)
+ const isF=isT==='f',list=()=>isF?folders:isT?texts:layers;if(!isF&&!isT&&layers[i]&&layers[i].f&&folders[layers[i].f].closed){folders[layers[i].f].closed=false;render()}
  const b=$('pLayers');if(b.classList.contains('collapsed'))pFold(b,false);pFront(b);
- const d=[...$('layers').children].find(r=>r.dataset.k===(isT?'t':'l')&&+r.dataset.i===i),s=d&&d.querySelector('span'),o=(isT?texts:layers)[i];if(!s||!o)return;
- const x=document.createElement('input');x.type='text';x.maxLength=30;x.value=o.name||'';x.placeholder=isT?o.text:data.shapes[o.type];x.setAttribute('aria-label',t('kRename'));let done=false;
+ const d=[...$('layers').children].find(r=>r.dataset.k===(isF?'f':isT?'t':'l')&&+r.dataset.i===i),s=d&&d.querySelector('span'),o=list()[i];if(!s||!o)return;
+ const x=document.createElement('input');x.type='text';x.maxLength=30;x.value=o.name||'';x.placeholder=isF?t('folder'):isT?o.text:data.shapes[o.type];x.setAttribute('aria-label',t(isF?'kRenameF':'kRename'));let done=false;
  // The row is not redrawn when the focus leaves, so the click that took it away still lands.
  const end=keep=>{if(done)return;done=true;const n=cleanName(x.value),before=snapshot(),old=o.name||'';
-  if(keep&&n!==old&&(isT?texts:layers)[i]===o){if(n)o.name=n;else delete o.name;past.push(before);if(past.length>300)past.shift();future=[];store();$('undo').disabled=false;$('redo').disabled=true;s.textContent=row(o,i,isT).querySelector('span').textContent}
+  if(keep&&n!==old&&list()[i]===o&&(n||!isF)){if(n)o.name=n;else delete o.name;past.push(before);if(past.length>300)past.shift();future=[];store();$('undo').disabled=false;$('redo').disabled=true;s.textContent=(isF?frow(i):row(o,i,isT)).querySelector('span').textContent}
   x.replaceWith(s)};
  x.onkeydown=e=>{if(e.isComposing||e.keyCode===229)return;if(e.key==='Enter'||e.key==='Escape'){e.preventDefault();e.stopPropagation();end(e.key==='Enter');render()}};
  x.onblur=()=>end(true);s.replaceWith(x);d.scrollIntoView({block:'nearest'});x.focus();x.select()}
@@ -330,18 +340,58 @@ function row(o,i,isT){
  else{im=document.createElement('img');im.src=data.masks[o.type];im.alt='';n.textContent=String(i+1).padStart(3,'0');s.textContent=data.shapes[o.type]+' · '+Math.round(o.opacity*100)+'%'}
  s.title=(o.name?o.name+' · ':'')+s.textContent+'\n'+t('renameTip');if(o.name)s.textContent=o.name;
  sw.style.background=o.color;tools.className='tools';
- const list=isT?texts:layers,swap=j=>{if(j<0||j>=list.length)return;change(()=>{[list[i],list[j]]=[list[j],list[i]];if(isT){tsel=j;sel=-1}else{sel=j;tsel=-1}group.clear()})};
+ const list=isT?texts:layers,swap=j=>{if(j<0||j>=list.length)return;change(()=>picked([i],isT?stepEach(list,[i],j-i):moveL([i],j>i?'up':'down',wholeOf([i])),isT))};
  tools.append(tool('up',t('lUp'),false,()=>swap(i+1),i===list.length-1),tool('down',t('lDown'),false,()=>swap(i-1),i===0),
   tool(o.hide?'eyeOff':'eye',t('lHide'),o.hide,()=>change(()=>{o.hide=!o.hide})),tool(o.lock?'lock':'unlock',t('lLock'),o.lock,()=>change(()=>{o.lock=!o.lock})));
  d.append(n,im,sw,s,tools);
- d.className=(isT?i===tsel:i===sel)?'sel':(!isT&&group.has(i)?'grp':'');if(o.hide)d.classList.add('hid');
- d.onclick=e=>{if(Date.now()<noClick||e.target.closest('button,input'))return;const id=(isT?'t':'l')+i,twice=lastRow.id===id&&Date.now()-lastRow.at<450&&!e.ctrlKey&&!e.metaKey;lastRow={id,at:twice?0:Date.now()};if(twice){rename(isT,i);return}if(isT){tsel=i;sel=-1;group.clear()}else pick(i,e.ctrlKey||e.metaKey);render()};
+ d.className=(isT?i===tsel:i===sel)?'sel':(!isT&&group.has(i)?'grp':'');if(o.hide)d.classList.add('hid');if(!isT&&o.f)d.classList.add('inf');
+ d.onclick=e=>{if(Date.now()<noClick||e.target.closest('button,input'))return;const id=(isT?'t':'l')+i,twice=lastRow.id===id&&Date.now()-lastRow.at<450&&!modKey(e);lastRow={id,at:twice?0:Date.now()};if(twice){rename(isT,i);return}if(isT){tsel=i;sel=-1;group.clear()}else rowPick(e,i,i);render()};
  d.dataset.k=isT?'t':'l';d.dataset.i=i;d.onpointerdown=e=>rowDrag(e,isT,i);return d
 }
+// Folders: a run of neighboring shapes under one row. They exist only in the editor.
+const modKey=e=>e.ctrlKey||e.metaKey||e.altKey||e.shiftKey,span=(a,b)=>Array.from({length:b-a+1},(_,j)=>a+j);
+function frange(f){let a=0,b=layers.length-1;while(a<=b&&layers[a].f!==f)a++;while(b>=a&&layers[b].f!==f)b--;return[a,b]}
+function newFolder(name,closed){const id=Math.max(0,...Object.keys(folders).map(Number))+1,used=new Set(Object.values(folders).map(f=>f.name));let n=1;while(used.has(t('folder')+' '+n))n++;
+ folders[id]={name:cleanName(name)||t('folder')+' '+n,closed:!!closed};return id}
+function wholeOf(M){const f=M.length&&layers[M[0]]?layers[M[0]].f:0;return f&&M.every(i=>layers[i].f===f)&&layers.filter(l=>l.f===f).length===M.length?f:0} // the folder that M is exactly
+function tidy(){ // a folder is one run: keep its longest one, drop empty folders
+ const runs={};layers.forEach((l,i)=>{if(!l.f)return;if(!folders[l.f]){delete l.f;return}const r=runs[l.f]||(runs[l.f]=[]),q=r[r.length-1];if(q&&q[1]===i-1)q[1]=i;else r.push([i,i])});
+ for(const k of Object.keys(folders)){const r=runs[k];if(!r){delete folders[k];continue}const best=r.reduce((a,b)=>b[1]-b[0]>a[1]-a[0]?b:a);for(const q of r)if(q!==best)for(const i of span(...q))delete layers[i].f}}
+function seat(idx,into){ // which folder moved or copied shapes belong to; into: folder id or 0 when dropped by hand, else decided by the neighbors
+ const S=new Set(idx),full=f=>layers.every((l,i)=>l.f!==f||S.has(i));
+ const to=idx.map(i=>{const c=layers[i].f||0;if(into!==undefined)return into||(c&&idx.length>1&&full(c)?c:0);
+  let a=i,b=i;while(S.has(a))a--;while(S.has(b))b++;const fa=layers[a]?layers[a].f||0:0,fb=layers[b]?layers[b].f||0:0;return fa&&fa===fb?fa:c&&(full(c)||fa===c||fb===c)?c:0});
+ idx.forEach((i,j)=>{if(to[j])layers[i].f=to[j];else delete layers[i].f})}
+function moveL(M,op,w,into){ // move shapes M in the order; w: they are this whole folder, which never goes inside another one
+ const n=layers.length,top=M[M.length-1];let idx=M;
+ if(op==='top')idx=block(layers,M,n);else if(op==='bottom')idx=block(layers,M,0);
+ else if(typeof op==='number'){let at=op;const q=at>0&&at<n&&layers[at].f;if(w&&q&&q!==w&&layers[at-1].f===q){const[a,b]=frange(q);at=at-a<b+1-at?a:b+1}idx=block(layers,M,at)}
+ else if(!w)idx=stepEach(layers,M,op==='up'?1:-1);
+ else if(op==='up'){if(top+1<n){const q=layers[top+1].f;idx=block(layers,M,q?frange(q)[1]+1:top+2)}}
+ else if(M[0]>0){const q=layers[M[0]-1].f;idx=block(layers,M,q?frange(q)[0]:M[0]-1)}
+ if(!w)seat(idx,into);return idx}
+function makeFolder(){const M=members();if(!M.length)return;let id;change(()=>{const idx=block(layers,M,M[M.length-1]+1);id=newFolder();for(const i of idx)layers[i].f=id;picked(M,idx)});rename('f',id)}
+function outFolder(){const S=new Set(members().map(i=>layers[i].f).filter(Boolean));if(S.size)change(()=>layers.forEach(l=>{if(S.has(l.f))delete l.f}))}
+function rowPick(e,lo,hi){ // click on a row (lo = hi) or a folder row: Shift = everything from the first one, Alt or Ctrl = add / remove
+ const add=e.ctrlKey||e.metaKey||e.altKey,S=new Set(members()),R=span(lo,hi);
+ if(e.shiftKey){const a=anchor&&S.has(anchor[0])&&S.has(anchor[1])?anchor:sel>=0?[sel,sel]:[lo,hi];if(!add)S.clear();for(const i of span(Math.min(a[0],lo),Math.max(a[1],hi)))S.add(i);sel=lo>=a[0]?hi:lo;anchor=a}
+ else{anchor=[lo,hi];if(add&&lo===hi){pick(lo,true);return}
+  if(!add)S.clear();const all=R.every(i=>S.has(i));for(const i of R)if(all)S.delete(i);else S.add(i);sel=S.has(hi)?hi:S.size?[...S].pop():-1}
+ tsel=-1;group=S.size>1?S:new Set()}
+function frow(f){
+ const F=folders[f],[a,b]=frange(f),R=span(a,b),L=R.map(i=>layers[i]),d=document.createElement('div'),lead=document.createElement('div'),s=document.createElement('span'),tools=document.createElement('div');lead.className=tools.className='tools';
+ lead.append(tool(F.closed?'right':'down',t(F.closed?'pOpen':'pFold'),false,()=>{F.closed=!F.closed;store();render()}));
+ const hid=L.length&&L.every(l=>l.hide),loc=L.length&&L.every(l=>l.lock),all=(k,v)=>change(()=>R.forEach(i=>layers[i][k]=v)),go=op=>change(()=>picked(R,moveL(R,op,f)));
+ s.textContent=F.name+' · '+L.length;s.title=s.textContent+'\n'+t('renameTip');
+ tools.append(tool('up',t('lUp'),false,()=>go('up'),b===layers.length-1),tool('down',t('lDown'),false,()=>go('down'),a===0),tool(hid?'eyeOff':'eye',t('lHide'),hid,()=>all('hide',!hid)),tool(loc?'lock':'unlock',t('lLock'),loc,()=>all('lock',!loc)));
+ d.append(lead);d.insertAdjacentHTML('beforeend','<svg viewBox="0 0 24 24" aria-hidden="true">'+ICON.folder+'</svg>');d.append(s,tools);
+ const M=new Set(members()),some=R.some(i=>M.has(i));d.className='fold'+(some&&(F.closed||R.every(i=>M.has(i)))?' sel':some?' grp':'')+(hid?' hid':'');
+ d.onclick=e=>{if(Date.now()<noClick||e.target.closest('button,input'))return;const id='f'+f,twice=lastRow.id===id&&Date.now()-lastRow.at<450&&!modKey(e);lastRow={id,at:twice?0:Date.now()};if(twice){rename('f',f);return}rowPick(e,a,b);render()};
+ d.dataset.k='f';d.dataset.i=f;d.onpointerdown=e=>rowDrag(e,'f',f);return d}
 // Clipboard: kept in localStorage so it works across cards; pasted at the same spot (moved 12px while that spot is taken).
 const CLIP='e7-profile-card-editor-clip';let clip=null;
 function copySel(){const tx=texts[tsel],o=tx?{texts:[named(tx,bare(fixText(tx)))]}:{layers:members().map(i=>named(layers[i],bare(fix(layers[i]))))};
- if(!(o.texts||o.layers).length)return false;clip=o;try{localStorage.setItem(CLIP,JSON.stringify(o))}catch{}return true}
+ if(!(o.texts||o.layers).length)return false;{const w=!tx&&members().length>1&&wholeOf(members());if(w)o.folder=folders[w].name}clip=o;try{localStorage.setItem(CLIP,JSON.stringify(o))}catch{}return true}
 function pasteClip(){let o=clip;try{o=JSON.parse(localStorage.getItem(CLIP))||o}catch{}if(!o||typeof o!=='object')return;
  const okC=c=>typeof c==='string'&&pal.includes(c.toLowerCase());
  const L=(Array.isArray(o.layers)?o.layers:[]).filter(l=>l&&names.includes(l.type)&&okC(l.color)&&[l.x,l.y,l.width,l.height,l.rotation,l.opacity].every(Number.isFinite));
@@ -351,7 +401,8 @@ function pasteClip(){let o=clip;try{o=JSON.parse(localStorage.getItem(CLIP))||o}
  const near=(a,b,n)=>Math.abs(b.x-(a.x+n*12/W))<1e-4&&Math.abs(b.y-(a.y+n*12/H))<1e-4;let n=0;
  while(n<20&&(L.some(a=>layers.some(b=>b.type===a.type&&near(a,b,n)))||T.some(a=>texts.some(b=>b.text===a.text&&near(a,b,n)))))n++;
  const at=o=>({...o,x:clamp(o.x+n*12/W,0,1),y:clamp(o.y+n*12/H,0,1)});
- change(()=>{const add=L.map(l=>fix(at(l)));layers.push(...add);texts.push(...T.map(x=>fixText({...at(x),bold:!!x.bold})));
+ change(()=>{const add=L.map(l=>fix({...at(l),f:0}));layers.push(...add);texts.push(...T.map(x=>fixText({...at(x),bold:!!x.bold})));
+  if(add.length&&typeof o.folder==='string'){const id=newFolder(o.folder);for(const l of add)l.f=id}
   if(add.length){const idx=add.map((_,j)=>layers.length-add.length+j);sel=idx[idx.length-1];tsel=-1;group=idx.length>1?new Set(idx):new Set()}
   else{tsel=texts.length-1;sel=-1;group.clear()}})}
 // Box select: drag on an empty spot, outside the card, over locked/hidden shapes, or with Shift.
@@ -371,18 +422,20 @@ function boxEnd(){const d=drag;drag=null;const x0=Math.min(d.sx,d.ex),x1=Math.ma
 // Drag a layer row up or down to change the order; a dragged row of a group carries the whole group.
 let noClick=0;
 function rowDrag(e,isT,i){
- if(e.button!==0||e.target.closest('button,input'))return;const box=$('layers'),line=$('dropLine'),kind=isT?'t':'l',sx=e.clientX,sy=e.clientY;let on=false,at=null,y=sy,timer=0;
- const target=()=>{const rows=[...box.children].filter(r=>r.dataset.k===kind),b=box.getBoundingClientRect();if(!rows.length)return;
-  let r=rows.find(r=>{const q=r.getBoundingClientRect();return y<q.top+q.height/2}),ly;
-  if(r){at=+r.dataset.i+1;ly=r.getBoundingClientRect().top-2}else{r=rows[rows.length-1];at=+r.dataset.i;ly=r.getBoundingClientRect().bottom-2}
-  Object.assign(line.style,{display:'block',left:b.left+4+'px',width:b.width-8+'px',top:clamp(ly,b.top-2,b.bottom-2)+'px'})};
+ if(e.button!==0||e.target.closest('button,input'))return;const box=$('layers'),line=$('dropLine'),kind=isT===true?'t':'l',sx=e.clientX,sy=e.clientY;let on=false,at=null,into=0,y=sy,timer=0;
+ const isF=isT==='f',M=isF?span(...frange(i)):isT?[i]:group.size>1&&group.has(i)?members():[i],w=isF?i:!isT&&M.length>1?wholeOf(M):0;
+ const target=()=>{const rows=[...box.children].filter(r=>(r.dataset.k==='t')===(kind==='t')),b=box.getBoundingClientRect();if(!rows.length)return;
+  // the upper half of a row means above it, the lower half below it; below a folder row or beside its shapes means inside that folder
+  const r=rows.find(r=>y<r.getBoundingClientRect().bottom)||rows[rows.length-1],q=r.getBoundingClientRect(),up=y<q.top+q.height/2,j=+r.dataset.i;
+  if(r.dataset.k==='f'){const[a,z]=frange(j);at=!up&&w&&w!==j&&folders[j].closed?a:z+1;into=up||w?0:j}else{at=up?j+1:j;into=kind==='t'||w?0:layers[j].f||0}
+  Object.assign(line.style,{display:'block',left:b.left+(into?20:4)+'px',width:b.width-(into?24:8)+'px',top:clamp((up?q.top:q.bottom)-2,b.top-2,b.bottom-2)+'px'})};
  const scroll=()=>{const b=box.getBoundingClientRect(),v=y<b.top+24?-10:y>b.bottom-24?10:0;if(v){box.scrollTop+=v;target()}timer=v?requestAnimationFrame(scroll):0};
  const move=ev=>{y=ev.clientY;if(!on){if(Math.hypot(ev.clientX-sx,y-sy)<6)return;on=true;document.body.style.cursor='grabbing'}ev.preventDefault();target();if(!timer)scroll()};
  const end=ev=>{removeEventListener('pointermove',move);removeEventListener('pointerup',end);removeEventListener('pointercancel',end);cancelAnimationFrame(timer);line.style.display='none';document.body.style.cursor='';
   if(!on||ev.type!=='pointerup'||at===null)return;noClick=Date.now()+300;
-  const list=isT?texts:layers,M=isT?[i]:group.size>1&&group.has(i)?members():[i];
-  if(!isT&&!(group.size>1&&group.has(i))){sel=i;tsel=-1;group.clear()}else if(isT){tsel=i;sel=-1}
-  change(()=>picked(M,block(list,M,at),isT))};
+  if(kind==='t'){tsel=i;sel=-1;change(()=>picked(M,block(texts,M,at),true));return}
+  if(!M.includes(sel)||group.size!==M.length){sel=M[M.length-1];tsel=-1;group=M.length>1?new Set(M):new Set()}
+  change(()=>picked(M,moveL(M,at,w,into)))};
  addEventListener('pointermove',move);addEventListener('pointerup',end);addEventListener('pointercancel',end)}
 function pick(i,add){ // select shape i; with Ctrl it joins (or leaves) the group
  if(add&&layers[i]){if(sel>=0&&!texts[tsel])group.add(sel);tsel=-1;
@@ -403,17 +456,23 @@ function picked(M,idx,isT){ // select the moved/copied items again; the former m
  if(isT){tsel=idx[0];sel=-1;group.clear();return}
  tsel=-1;const k=M.indexOf(sel);sel=idx[k>=0?k:idx.length-1];if(idx.length>1)group=new Set(idx);else group.clear()}
 function reorder(op){const isT=!!texts[tsel],list=isT?texts:layers,M=isT?[tsel]:members();if(!M.length)return;
- change(()=>picked(M,op==='up'||op==='down'?stepEach(list,M,op==='up'?1:-1):block(list,M,op==='top'?list.length:op==='bottom'?0:op),isT))}
+ change(()=>picked(M,!isT?moveL(M,op,wholeOf(M)):op==='up'||op==='down'?stepEach(list,M,op==='up'?1:-1):block(list,M,op==='top'?list.length:0),isT))}
 function copies(make){ // copy the selection with make(item) just in front of its topmost member
  const isT=!!texts[tsel],list=isT?texts:layers,M=isT?[tsel]:members();if(!M.length)return;
  if(layers.length+texts.length+M.length>130||isT&&texts.length>=20){$('error').textContent=t(isT?'tFull':'full');return}
- change(()=>{const top=M[M.length-1],add=M.map(i=>{const c=make({...list[i]});delete c.lock;delete c.hide;return c});list.splice(top+1,0,...add);picked(M,add.map((_,j)=>top+1+j),isT)})}
+ change(()=>{const top=M[M.length-1],add=M.map(i=>{const c=make({...list[i]});delete c.lock;delete c.hide;return c});const w=!isT&&M.length>1&&wholeOf(M),idx=add.map((_,j)=>top+1+j);list.splice(top+1,0,...add);
+  if(w){const id=newFolder(folders[w].name);for(const c of add)c.f=id}else if(!isT)seat(idx);picked(M,idx,isT)})}
 const NOFLIP=new Set(['moonEdge']); // the only shape without a left-right mirror line: only its rotation can be mirrored
 function flipWarn(list){const s=list.find(o=>NOFLIP.has(o.type));$('error').textContent=s?t('noFlip').replace('{s}',data.shapes[s.type]):''}
 const mirrorAt=(o,ax)=>{o.x=clamp(2*ax-o.x,0,1);o.rotation=(360-o.rotation)%360;return o};
 function gbox(M){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const i of M)for(const[x,y]of corners(layers[i]).c){x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y)}
  return{cx:(x0+x1)/2,cy:(y0+y1)/2,w:x1-x0,h:y1-y0}}
 const gcorners=(b,deg)=>corners({x:b.cx/can.width,y:b.cy/can.height,rotation:deg||0},[b.w,b.h]);
+function handleAt(px,py){ // the nearest handle of the selection box under a point: [kind, position, reach, side]
+ if(!$('guides').checked)return null;const u=HS(),multi=group.size>1,tx=texts[tsel],l=layers[sel]||tx;if(!multi&&(!l||l.lock))return null;
+ const g=multi?gcorners(gbox(members())):corners(l,tx?tbox(tx):null),k=multi?'g':'',hs=[[k+'size',g.c[0],24*u],['del',g.c[1],22*u],[k+'size',g.c[2],24*u],[k+'rot',g.c[3],26*u]];
+ if(!multi&&!tx)g.e.forEach((p,i)=>hs.push(['edge',p,20*u,i]));
+ let best=null,bd=1e9;for(const h of hs){const d=Math.hypot(px-h[1][0],py-h[1][1]);if(d<h[2]&&d<bd){best=h;bd=d}}return best}
 function render(){
  paint();preview();
  const total=layers.length+texts.length;
@@ -437,22 +496,27 @@ function render(){
  const gb=$('group');gb.replaceChildren();
  if(group.size>1){const s=document.createElement('span');s.className='note';s.textContent=group.size+(LANG==='en'?' ':'')+t('group');
   const b=document.createElement('button');b.textContent=t('ungroup');b.onclick=()=>{group.clear();render()};gb.append(s,b)}
- const box=$('layers');box.replaceChildren(...texts.map((x,i)=>row(x,i,true)).reverse(),...layers.map((x,i)=>row(x,i,false)).reverse());
+ const lrows=[];for(let i=layers.length-1;i>=0;i--){const f=layers[i].f;if(f&&(i===layers.length-1||layers[i+1].f!==f))lrows.push(frow(f));if(!f||!folders[f].closed)lrows.push(row(layers[i],i,false))}
+ $('folder').disabled=!!tx||!members().length;$('unfolder').disabled=!!tx||!members().some(i=>layers[i].f);
+ const box=$('layers');box.replaceChildren(...texts.map((x,i)=>row(x,i,true)).reverse(),...lrows);
  // Scroll to the selection only when the selection itself changed, so locking or hiding another row keeps the list where it is.
- const s=box.querySelector('.sel'),selKey=on?(tx?'t':'s')+oi:'';
+ const s=box.querySelector('.sel:not(.fold)')||box.querySelector('.sel'),selKey=on?(tx?'t':'s')+oi:'';
  if(s&&!box.dataset.keep&&box.dataset.selKey!==selKey)s.scrollIntoView({block:'nearest'});
  box.dataset.selKey=selKey
 }
-function change(fn){const before=snapshot();fn();layers=layers.map(fix);texts=texts.map(fixText);commit(before)}
-// Hide/lock travel in a separate "editor" field of a kept card; the game and the gallery ignore it.
-const nameMap=()=>{const e={};for(const[k,list]of[['name',layers],['tname',texts]]){const m=list.flatMap((o,i)=>o.name?[[i,o.name]]:[]);if(m.length)e[k]=Object.fromEntries(m)}return e};
+function change(fn){const before=snapshot();fn();layers=layers.map(fix);texts=texts.map(fixText);tidy();commit(before)}
+// Hide/lock, names and folders travel in a separate "editor" field of a kept card; the game and the gallery ignore it.
+const nameMap=()=>{const e={};for(const[k,list]of[['name',layers],['tname',texts]]){const m=list.flatMap((o,i)=>o.name?[[i,o.name]]:[]);if(m.length)e[k]=Object.fromEntries(m)}
+ const F=Object.keys(folders).map(k=>[...frange(+k),folders[k].name,...(folders[k].closed?[1]:[])]).filter(r=>r[1]>=r[0]);if(F.length)e.folder=F.sort((a,b)=>a[0]-b[0]);return e}; // folder: [first, last, name, closed]
 const withNames=p=>{const e=nameMap();return Object.keys(e).length?{...p,editor:e}:p};
 function withFlags(p){const ix=(list,k)=>list.map((o,i)=>o[k]?i:-1).filter(i=>i>=0),e={hide:ix(layers,'hide'),lock:ix(layers,'lock'),thide:ix(texts,'hide'),tlock:ix(texts,'lock')};
  for(const k in e)if(!e[k].length)delete e[k];Object.assign(e,nameMap());return Object.keys(e).length?{...p,editor:e}:p}
 function applyFlags(e){if(!e||typeof e!=='object')return;const on=(a,list,k)=>{if(Array.isArray(a))for(const i of a)if(Number.isInteger(i)&&list[i])list[i][k]=true};
  on(e.hide,layers,'hide');on(e.lock,layers,'lock');on(e.thide,texts,'hide');on(e.tlock,texts,'lock');
- for(const[m,list]of[[e.name,layers],[e.tname,texts]])if(m&&typeof m==='object')list.forEach((o,i)=>{const n=Object.hasOwn(m,i)&&cleanName(m[i]);if(n)o.name=n})}
-function load(p){validate(p);const before=snapshot();layers=p.layers.map(fix);texts=(p.texts||[]).map(fixText);applyFlags(p.editor);tsel=-1;$('name').value=typeof p.sourceName==='string'?p.sourceName.slice(0,120):'';sel=-1;group.clear();commit(before);$('error').textContent=''}
+ for(const[m,list]of[[e.name,layers],[e.tname,texts]])if(m&&typeof m==='object')list.forEach((o,i)=>{const n=Object.hasOwn(m,i)&&cleanName(m[i]);if(n)o.name=n})
+ if(Array.isArray(e.folder))for(const r of e.folder){if(!Array.isArray(r))continue;const[a,b,n,c]=r;if(!Number.isInteger(a)||!Number.isInteger(b)||a<0||b<a||b>=layers.length||layers.slice(a,b+1).some(l=>l.f))continue;
+  const id=newFolder(n,!!c);for(let i=a;i<=b;i++)layers[i].f=id}}
+function load(p){validate(p);const before=snapshot();folders={};layers=p.layers.map(l=>fix({...l,f:0}));texts=(p.texts||[]).map(fixText);applyFlags(p.editor);tsel=-1;$('name').value=typeof p.sourceName==='string'?p.sourceName.slice(0,120):'';sel=-1;group.clear();commit(before);$('error').textContent=''}
 function blank(){return{version:1,application:'epic-seven-profile-card-studio',sourceName:t('newName'),layers:[{type:'square',x:.5,y:.5,width:1.02,height:1.02,rotation:0,color:'#ffffff',opacity:1}]}}
 function save(blob,file){const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=file;a.click();setTimeout(()=>URL.revokeObjectURL(url),8000)}
 function point(e){const r=can.getBoundingClientRect();return[(e.clientX-r.left)*can.width/r.width,(e.clientY-r.top)*can.height/r.height]}
@@ -464,7 +528,7 @@ function HS(){const w=can.getBoundingClientRect().width;return w?can.width/w/(BW
 function place(){const st=$('stage'),vw=st.clientWidth,vh=st.clientHeight,cw=W*zoom,ch=H*zoom;
  // a card smaller than the work area stays centered until it is dragged with the hand (fitZoom centers it again)
  const fit=(v,c,p)=>{if(c<=v){if(!moved)return(v-c)/2;const m=Math.min(c*.4,320);return clamp(p,-m,v-c+m)}const m=Math.min(v*.4,320);return clamp(p,v-c-m,m)};
- pan=[fit(vw,cw,pan[0]),fit(vh,ch,pan[1])];can.style.width=cw+'px';can.style.left=pan[0]+'px';can.style.top=pan[1]+'px'}
+ pan=[fit(vw,cw,pan[0]),fit(vh,ch,pan[1])];can.style.width=cw+'px';can.style.left=pan[0]+'px';can.style.top=pan[1]+'px';over()}
 function setZoom(z,anchor){ // anchor: client point that stays put (default: middle of the work area)
  z=clamp(z,ZMIN,ZMAX);const st=$('stage').getBoundingClientRect(),a=anchor||[st.left+st.width/2,st.top+st.height/2];
  const fx=(a[0]-st.left-pan[0])/(W*zoom),fy=(a[1]-st.top-pan[1])/(H*zoom);
@@ -482,7 +546,7 @@ function refZoom(s,at){if(!ref)return;s=clamp(s,.1,4);if(at){const px=at[0]/can.
 // A key is written like "Ctrl+Shift+]"; only changed actions are stored.
 const KKEY='e7-profile-card-editor-keys',click=id=>()=>$(id).click();
 const ACTS=[['kgOrder',[['up','up',['Ctrl+]'],click('up'),'r'],['down','down',['Ctrl+['],click('down'),'r'],['top','top',['Ctrl+Shift+]'],click('top')],['bottom','bottom',['Ctrl+Shift+['],click('bottom')]]],
- ['kgEdit',[['text','kText',['T'],textKey],['mirror','mirror',['M'],click('mirror')],['flip','flip',['F'],click('flip')],['rename','kRename',['F2'],()=>{if(texts[tsel])rename(true,tsel);else if(layers[sel])rename(false,sel)}],['dup','kDup',['Ctrl+D'],click('dup')],['del','del',['Delete','Backspace'],click('del'),'e'],
+ ['kgEdit',[['text','kText',['T'],textKey],['mirror','mirror',['M'],click('mirror')],['flip','flip',['F'],click('flip')],['rename','kRename',['F2'],()=>{const M=members(),w=M.length>1&&wholeOf(M);if(texts[tsel])rename(true,tsel);else if(w)rename('f',w);else if(layers[sel])rename(false,sel)}],['folder','folderMake',['Ctrl+G'],click('folder')],['unfolder','folderOut',['Ctrl+Shift+G'],click('unfolder')],['dup','kDup',['Ctrl+D'],click('dup')],['del','del',['Delete','Backspace'],click('del'),'e'],
   ['copy','kCopy',['Ctrl+C'],()=>copySel(),'e'],['cut','kCut',['Ctrl+X'],()=>copySel()&&($('del').click(),true),'e'],['paste','kPaste',['Ctrl+V'],()=>pasteClip(),'e'],['all','kAll',['Ctrl+A'],selectAll,'e'],
   ['undo','undo',['Ctrl+Z'],click('undo'),'re'],['redo','redo',['Ctrl+Y','Ctrl+Shift+Z'],click('redo'),'re']]],
  ['kgView',[['pan','kPan',['Space']],['hand','hand',['H'],()=>setHand(!hand)],['zoomIn','kIn',['Ctrl+=','Ctrl+Shift+='],()=>step(1),'r'],['zoomOut','kOut',['Ctrl+-'],()=>step(-1),'r'],['zoomFit','zoomFit',['Ctrl+0'],()=>fitZoom()],['zoom100','zoom100',['Ctrl+1'],()=>setZoom(1)]]]];
@@ -499,8 +563,8 @@ function keySave(){try{localStorage.setItem(KKEY,JSON.stringify(keymap))}catch{}
 function keySet(id,list){ // a key belongs to one action only: take it from any other
  let from=null;for(const a of acts)if(a[0]!==id){const had=keysOf(a[0]),left=had.filter(k=>!list.includes(k));if(left.length<had.length){keymap[a[0]]=left;from=[a,had.find(k=>list.includes(k))]}}
  if(list===act(id)[2])delete keymap[id];else keymap[id]=list;kWait=null;$('keysMsg').textContent=from?t('kMoved').replace('{k}',()=>kShow(from[1])).replace('{a}',()=>t(from[0][1])):'';keySave()}
-function keyTips(){const tip={flip:t('flipTip'),mirror:t('mirrorTip')};
- for(const id of ['up','down','top','bottom','mirror','flip','dup','del','undo','redo','hand','zoomIn','zoomOut','zoomFit','zoom100']){const k=kText(id),s=[tip[id],k].filter(Boolean).join(' · ');for(const b of [$(id),...document.querySelectorAll('[data-ord='+id+']')])b.title=s}}
+function keyTips(){const tip={flip:t('flipTip'),mirror:t('mirrorTip'),folder:t('folderTip'),unfolder:t('outTip')};
+ for(const id of ['up','down','top','bottom','mirror','flip','folder','unfolder','dup','del','undo','redo','hand','zoomIn','zoomOut','zoomFit','zoom100']){const k=kText(id),s=[tip[id],k].filter(Boolean).join(' · ');for(const b of [$(id),...document.querySelectorAll('[data-ord='+id+']')])b.title=s}}
 function keyList(){const body=$('keysBody'),out=[],f=document.activeElement&&document.activeElement.dataset.k;
  for(const[g,list]of ACTS){const h=document.createElement('h3');h.textContent=t(g);out.push(h);
   for(const a of list){const id=a[0],r=document.createElement('div'),n=document.createElement('span'),mk=(cls,text,tip,fn)=>{const b=document.createElement('button');b.type='button';b.className=cls;b.textContent=text;b.dataset.k=cls+id;b.title=tip;b.setAttribute('aria-label',t(a[1])+' · '+tip);b.onclick=fn;return b};
@@ -667,6 +731,7 @@ function bind(){
  $('del').onclick=()=>{if(texts[tsel]){change(()=>{texts.splice(tsel,1);tsel=-1});return}const m=members();if(!m.length)return;
   change(()=>{m.sort((a,b)=>b-a).forEach(i=>layers.splice(i,1));sel=Math.min(Math.min(...m),layers.length-1);group.clear()})};
  for(const k of ['bottom','down','up','top'])$(k).onclick=()=>reorder(k);
+ $('folder').onclick=makeFolder;$('unfolder').onclick=outFolder;
  for(const b of document.querySelectorAll('[data-ord]'))b.onclick=()=>reorder(b.dataset.ord);
  $('undo').onclick=()=>{if(!past.length)return;future.push(snapshot());restore(past.pop())};
  $('redo').onclick=()=>{if(!future.length)return;past.push(snapshot());restore(future.pop())};
@@ -696,7 +761,9 @@ function bind(){
  const endPan=()=>{if(!panDrag)return;panDrag=null;stage.classList.remove('panning')};stage.addEventListener('pointerup',endPan);stage.addEventListener('pointercancel',endPan);
  // box select started in the grey work area around the card
  stage.addEventListener('pointerdown',e=>{if(e.target!==stage||e.button!==0||hand||spaceHand||panDrag||drag||ref&&$('refMove').classList.contains('on'))return;
-  e.preventDefault();const[px,py]=point(e);boxStart(e,stage,px,py,e.ctrlKey||e.metaKey)});
+  e.preventDefault();const[px,py]=point(e);
+  if(!e.ctrlKey&&!e.metaKey&&!e.altKey&&handleAt(px,py)){takeKeys();can.onpointerdown(e);return} // a handle outside the card
+  boxStart(e,stage,px,py,e.ctrlKey||e.metaKey)});
  stage.addEventListener('pointermove',e=>{if(drag&&drag.mode==='box'&&drag.el===stage)boxMove(e)});
  for(const ev of ['pointerup','pointercancel'])stage.addEventListener(ev,()=>{if(drag&&drag.mode==='box'&&drag.el===stage)boxEnd()});
  stage.addEventListener('auxclick',e=>{if(e.button===1)e.preventDefault()});
@@ -721,16 +788,13 @@ function bind(){
     if(k==='t'){tsel=i;sel=-1;group.clear()}else pick(i,false)}
    render();return}
   if(group.size>1&&$('guides').checked&&!add){ // group box: resize (top-left, bottom-right), delete (top-right), rotate (bottom-left)
-   const u=HS(),b=gbox(members()),g=gcorners(b),hs=[['gsize',g.c[0],24*u],['del',g.c[1],22*u],['gsize',g.c[2],24*u],['grot',g.c[3],26*u]];
-   let best=null,bd=1e9;for(const h of hs){const d=Math.hypot(px-h[1][0],py-h[1][1]);if(d<h[2]&&d<bd){best=h;bd=d}}
+   const b=gbox(members()),best=handleAt(px,py);
    if(best&&best[0]==='del'){$('del').click();return}
    if(best){const M=members().filter(i=>!layers[i].lock);
     drag={mode:best[0],before:snapshot(),gb:b,dang:0,c:[b.cx,b.cy],d0:Math.max(1,Math.hypot(px-b.cx,py-b.cy)),a0:Math.atan2(py-b.cy,px-b.cx),orig:M.map(i=>[i,{...layers[i]}])};
     can.setPointerCapture(e.pointerId);render();return}}
   else if(l&&!l.lock&&$('guides').checked&&!add){ // the nearest handle wins, so on a tiny shape a resize never turns into a delete
-   const u=HS(),g=corners(l,tx?tbox(tx):null),hs=[['size',g.c[0],24*u],['del',g.c[1],22*u],['size',g.c[2],24*u],['rot',g.c[3],26*u]];
-   if(!tx)g.e.forEach((p,i)=>hs.push(['edge',p,20*u,i]));
-   let best=null,bd=1e9;for(const h of hs){const d=Math.hypot(px-h[1][0],py-h[1][1]);if(d<h[2]&&d<bd){best=h;bd=d}}
+   const best=handleAt(px,py);
    if(best&&best[0]==='del'){$('del').click();return}
    if(best){mode=best[0];edge=best[3]??-1}}
   if(!mode&&e.shiftKey){boxStart(e,can,px,py,add);return}
@@ -781,7 +845,9 @@ function bind(){
   try{const c=document.createElement('canvas');c.width=img.width;c.height=img.height;const g=c.getContext('2d');g.drawImage(img,0,0);alpha[k]={w:c.width,h:c.height,a:g.getImageData(0,0,c.width,c.height).data}}catch{}}));
  bind();panelBind();
  let start=null;try{const s=localStorage.getItem(KEY);if(s){const p=JSON.parse(s);validate(p);start=p}}catch{}
- const p=start||blank();validate(p);layers=p.layers.map(fix);texts=(p.texts||[]).map(fixText);$('name').value=p.sourceName||'';sel=-1;
+ const p=start||blank();validate(p);layers=p.layers.map(fix);texts=(p.texts||[]).map(fixText);
+ if(p.folders&&typeof p.folders==='object')for(const[k,f]of Object.entries(p.folders))if(+k>0&&f&&typeof f==='object')folders[+k]={name:cleanName(f.name)||t('folder'),closed:!!f.closed};
+ tidy();$('name').value=p.sourceName||'';sel=-1;
  render();fitZoom()
 })().catch(e=>$('error').textContent='Error · '+e.message)
 </script><script src="assets/editor-web.js?v=15ee86de9a"></script>

@@ -1,0 +1,56 @@
+/* Christmas look. Everything is scoped to data-season=xmas, which theme.js sets from 20 to 31 December only. */
+[data-season=xmas]{--xm-snow:#fff;--xm-snow-edge:#c3d0dd;--xm-far:#b9cbc4;--xm-pine:#2f5d4b;--xm-pine2:#3d7059;--xm-trunk:#6b4a3a;--xm-wire:#35513f;--xm-needle:#4b7d62;--xm-glow:.22}
+[data-season=xmas][data-theme=dark]{--xm-snow:#e6e4ee;--xm-snow-edge:#8d8ba6;--xm-far:#2a2a38;--xm-pine:#1f4438;--xm-pine2:#2a5546;--xm-trunk:#4a342c;--xm-wire:#2f5a47;--xm-needle:#3d6f58;--xm-glow:.42}
+/* the snow canvas sits behind the page, so the body must not paint over it */
+[data-season=xmas] body{background:transparent}
+.xm-snow{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+
+/* logo hat */
+[data-season=xmas] .top .brand{position:relative}
+[data-season=xmas] .top .brand::before{content:"";position:absolute;left:-9px;top:50%;width:36px;height:31px;margin-top:-34px;transform:rotate(-14deg);pointer-events:none;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 34'%3E%3Cpath d='M6 26C8 12 18 3 27 5c6 1 10 7 9 14-3-4-6-5-8-4 3 4 4 8 4 11z' fill='%23b92f42'/%3E%3Cpath d='M28 15c3 4 4 8 4 11h-7c1-4 1-8-1-12 1 0 3 0 4 1z' fill='%238f2032'/%3E%3Crect x='2.5' y='23.5' width='33' height='8.5' rx='4.2' fill='%23fff' stroke='%23cfd8e2'/%3E%3Ccircle cx='35.5' cy='19' r='4' fill='%23fff' stroke='%23cfd8e2'/%3E%3C/svg%3E") center/contain no-repeat}
+
+/* garland under the header */
+.xm-garland{position:absolute;left:0;top:100%;width:100%;height:46px;overflow:hidden;pointer-events:none;display:block}
+[data-season=xmas] .menu-panel{z-index:2}
+[data-season=xmas] .works{padding-top:clamp(50px,5.4vw,62px)}
+[data-season=xmas] .page-head{padding-top:clamp(52px,6vw,72px)}
+.xm-needles{fill:none;stroke:var(--xm-needle);stroke-width:1.5;stroke-linecap:round}
+.xm-wire{fill:none;stroke:var(--xm-wire);stroke-width:2.4}
+.xm-cap{fill:#c79a45}
+.xm-c0{fill:#cf3a4d}.xm-c1{fill:#eeb13f}.xm-c2{fill:#4ba577}.xm-c3{fill:#7fb2dc}
+.xm-halo{opacity:var(--xm-glow)}
+.xm-bow{fill:#b92f42}.xm-bow2{fill:#8f2032}
+
+/* season line above the gallery title */
+.xm-line{margin-bottom:6px}
+
+/* snow resting on the cards */
+[data-season=xmas] .tile{position:relative}
+[data-season=xmas] .tile::before{content:"";position:absolute;z-index:1;left:-4px;right:-4px;top:-9px;height:32px;pointer-events:none;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 34' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='g' x2='0' y2='1'%3E%3Cstop stop-color='%23fff'/%3E%3Cstop offset='.55' stop-color='%23fff'/%3E%3Cstop offset='1' stop-color='%23d3e0ec'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M1 15C1 9 14 7 30 7 48 7 58 2 82 2c26 0 34 5 60 5 24 0 36-4 62-3 22 1 30 5 52 4 20-1 42 0 43 7 1 5-5 7-11 5-7-2-9-5-17-4-9 1-9 11-18 11-8 0-8-9-17-10-16-2-30 3-50 1-13-1-15 6-24 6-8 0-10-7-21-7-18 0-26 2-42 1-10 0-11 10-20 10-10 0-9-12-20-12-12 0-20 3-32 2-9-1-10 5-17 5C5 23 1 20 1 15z' transform='translate(0 2.500)' fill='%23263448' fill-opacity='.2'/%3E%3Cpath d='M1 15C1 9 14 7 30 7 48 7 58 2 82 2c26 0 34 5 60 5 24 0 36-4 62-3 22 1 30 5 52 4 20-1 42 0 43 7 1 5-5 7-11 5-7-2-9-5-17-4-9 1-9 11-18 11-8 0-8-9-17-10-16-2-30 3-50 1-13-1-15 6-24 6-8 0-10-7-21-7-18 0-26 2-42 1-10 0-11 10-20 10-10 0-9-12-20-12-12 0-20 3-32 2-9-1-10 5-17 5C5 23 1 20 1 15z' fill='url(%23g)'/%3E%3C/svg%3E") center/100% 100% no-repeat}
+[data-season=xmas] .tile:nth-child(even)::before{height:29px;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 34' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='g' x2='0' y2='1'%3E%3Cstop stop-color='%23fff'/%3E%3Cstop offset='.55' stop-color='%23fff'/%3E%3Cstop offset='1' stop-color='%23d3e0ec'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M1 14C2 8 20 9 40 6c20-3 34-4 58-2 20 2 40 4 62 2 26-3 44-5 70-2 24 3 66 1 69 10 1 5-3 9-9 9-8 0-9-7-19-7-22 0-34 3-54 1-10-1-11 9-20 9-10 0-10-9-22-9-24 0-40 1-62 1-9 0-9 5-17 5-7 0-8-5-17-5-13 0-14 3-26 2-10-1-10 8-19 8-8 0-8-7-16-7C6 21 0 19 1 14z' transform='translate(0 2.500)' fill='%23263448' fill-opacity='.2'/%3E%3Cpath d='M1 14C2 8 20 9 40 6c20-3 34-4 58-2 20 2 40 4 62 2 26-3 44-5 70-2 24 3 66 1 69 10 1 5-3 9-9 9-8 0-9-7-19-7-22 0-34 3-54 1-10-1-11 9-20 9-10 0-10-9-22-9-24 0-40 1-62 1-9 0-9 5-17 5-7 0-8-5-17-5-13 0-14 3-26 2-10-1-10 8-19 8-8 0-8-7-16-7C6 21 0 19 1 14z' fill='url(%23g)'/%3E%3C/svg%3E") center/100% 100% no-repeat}
+[data-season=xmas] .tile:nth-child(4n+3)::before,[data-season=xmas] .tile:nth-child(4n)::before{transform:scaleX(-1)}
+@media (prefers-reduced-motion:no-preference){
+  [data-season=xmas] .tile::before{transition:translate .25s ease}
+  [data-season=xmas] .tile:hover::before{translate:0 -4px}
+  .xm-light{animation:xm-twinkle 3.6s ease-in-out infinite}
+  .xm-d1{animation-delay:-.9s}.xm-d2{animation-delay:-1.8s}.xm-d3{animation-delay:-2.7s}
+  @keyframes xm-twinkle{0%,100%{opacity:1}50%{opacity:.45}}
+}
+
+/* snowy wood standing on the process section */
+[data-season=xmas] .works:has(+.process){padding-bottom:190px}
+[data-season=xmas] .process{position:relative;border-top:0;background:var(--xm-ground)}
+[data-season=xmas]{--xm-ground:#fff}
+[data-season=xmas][data-theme=dark]{--xm-ground:#2c2436}
+.xm-scene{position:absolute;left:0;bottom:calc(100% - 1px);width:100%;height:150px;display:block;pointer-events:none;overflow:hidden}
+.xm-far{fill:var(--xm-far)}.xm-p1{fill:var(--xm-pine)}.xm-p2{fill:var(--xm-pine2)}.xm-trunk{fill:var(--xm-trunk)}
+.xm-top{fill:var(--xm-snow)}.xm-ground{fill:var(--xm-ground)}.xm-star{fill:#eeb13f}
+
+/* snow on/off: header button on wide screens, menu row where the header is narrow */
+.xm-toggle[aria-pressed=false] svg{opacity:.4}
+.menu-panel .xm-row{display:none;text-align:left;padding:12px 4px;border:0;border-top:1px solid var(--line);background:none;color:var(--ink);font:inherit;cursor:pointer}
+@media(max-width:660px){.top-tools .xm-toggle{display:none}.menu-panel .xm-row{display:block}}
+@media print{.xm-snow,.xm-toggle,.xm-garland,.xm-scene{display:none}}

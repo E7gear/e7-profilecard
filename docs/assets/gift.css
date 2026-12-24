@@ -1,0 +1,62 @@
+/* Gift box (gift.js), shared by the gallery site and the Windows program: uses only the colour names both have. */
+.gift,.gift-dlg{--gift-box:#b92f42;--gift-ribbon:#e9c46a}
+.gift{display:flex;align-items:center;gap:22px;margin:0 0 28px;padding:16px 22px;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
+.gift-art{flex:none;width:92px}
+.gift-box{display:block;width:100%;height:auto;overflow:visible}
+.gift-words{flex:1;min-width:0}
+.gift-words b{display:block;margin-top:2px;font:600 20px/1.4 var(--serif)}
+.gift-words p{margin:2px 0 0;font-size:14px;color:var(--muted)}
+.gift-tag{font:600 14px/1.3 var(--latin);letter-spacing:.16em;color:var(--accent-text);text-transform:uppercase}
+.gb-box{fill:var(--gift-box)}.gb-dark{fill:#000;fill-opacity:.2}.gb-light{fill:#fff;fill-opacity:.22}
+.gb-ribbon,.gb-tail,.gb-knot{fill:var(--gift-ribbon)}.gb-tail{filter:brightness(.8)}.gb-knot{filter:brightness(1.08)}.gb-fold{fill:#000;fill-opacity:.2}
+.gift-lid{transform-box:fill-box;transform-origin:50% 100%}
+.gift.is-open .gift-lid{transform:translate(16px,-10px) rotate(9deg)}
+
+.gift-dlg{box-sizing:border-box;width:min(820px,94vw);max-width:none;max-height:94vh;overflow:auto;padding:36px;border:0;border-radius:18px;background:var(--bg);color:var(--ink);box-shadow:0 40px 100px rgba(0,0,0,.4)}
+.gift-dlg::backdrop{background:rgba(24,16,26,.66)}
+.gift-dlg[data-state=play]{overflow:hidden;cursor:pointer}
+button.gift-x{position:absolute;z-index:3;right:12px;top:12px;width:44px;height:44px;min-height:0;padding:0;border:0;border-radius:50%;background:transparent;color:var(--muted);font:400 26px/1 var(--sans);cursor:pointer}
+button.gift-x:hover{color:var(--ink)}
+.gift-stage{position:relative}
+.gift-item{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:36px;align-items:center}
+.gift-stage.many{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:32px}
+.many .gift-item{grid-template-columns:minmax(0,1fr);align-content:start;gap:18px}
+.many .gift-card{max-width:250px}.many .gift-text h2{font-size:21px}
+.gift-card{display:block;width:100%;height:auto;aspect-ratio:378/558;border-radius:10px;background:var(--card-bg);box-shadow:0 0 0 1px var(--line),0 18px 40px var(--shadow)}
+.gift-text h2{margin:8px 0 10px;font:600 26px/1.35 var(--serif);text-wrap:balance}
+.gift-text p{margin:0;font-size:15px;line-height:1.7;color:var(--ink2)}
+.gift-text .gift-foot{margin-top:18px;font-size:13px;line-height:1.65;color:var(--muted)}
+.gift-btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.gift-text{transition:opacity .45s ease,transform .45s ease}
+
+/* opening: the box shakes, the lid flies off, the cards rise out, the words appear */
+[data-state=play] .gift-text{visibility:hidden;opacity:0;transform:translateY(8px)}
+.gift-light{display:none}
+[data-state=play] .gift-light{display:block;position:absolute;z-index:2;left:50%;top:var(--by,50%);width:230px;height:218px;margin:-109px 0 0 -115px;pointer-events:none}
+.gift-light::before{content:"";position:absolute;inset:-60%;border-radius:50%;background:radial-gradient(closest-side,var(--gift-ribbon),transparent);opacity:0}
+[data-state=play] .gift-light::before{animation:gift-glow 1.3s ease-out .8s both}
+[data-state=play] .gift-box{animation:gift-shake .55s ease-in-out .25s,gift-gone .5s ease-in 1.45s forwards}
+[data-state=play] .gift-lid{animation:gift-lid .6s cubic-bezier(.2,.7,.4,1) .85s forwards}
+[data-state=play] .gift-card{animation:gift-rise .95s cubic-bezier(.2,.85,.3,1) 1.1s both}
+@keyframes gift-shake{0%,100%{transform:none}20%{transform:rotate(-5deg)}40%{transform:rotate(5deg)}60%{transform:rotate(-4deg)}80%{transform:rotate(3deg)}}
+@keyframes gift-lid{to{transform:translate(70px,-130px) rotate(38deg);opacity:0}}
+@keyframes gift-gone{to{transform:translateY(46px);opacity:0}}
+@keyframes gift-glow{0%{opacity:0;transform:scale(.4)}35%{opacity:.5}100%{opacity:0;transform:scale(1)}}
+@keyframes gift-rise{0%{opacity:0;transform:translate(var(--dx,0),var(--dy,0)) scale(.14)}20%{opacity:1}45%{transform:translate(var(--dx,0),calc(var(--dy,0px) - 150px)) scale(.4)}100%{opacity:1;transform:none}}
+.gift-spark{position:absolute;left:50%;top:44%;width:9px;height:9px;margin:-5px;background:var(--gift-ribbon);clip-path:polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%);opacity:0}
+[data-state=play] .gift-spark{animation:gift-spark .95s ease-out .9s}
+@keyframes gift-spark{0%{opacity:0;transform:none}20%{opacity:1}100%{opacity:0;transform:translate(var(--sx),var(--sy)) scale(1.9) rotate(80deg)}}
+.s0{--sx:-150px;--sy:-40px}.s1{--sx:-128px;--sy:-104px}.s2{--sx:-84px;--sy:-150px}.s3{--sx:-34px;--sy:-120px}.s4{--sx:18px;--sy:-172px}.s5{--sx:62px;--sy:-128px}
+.s6{--sx:104px;--sy:-150px}.s7{--sx:134px;--sy:-86px}.s8{--sx:160px;--sy:-30px}.s9{--sx:-108px;--sy:-10px}.s10{--sx:112px;--sy:4px}.s11{--sx:-60px;--sy:-78px}
+@media (prefers-reduced-motion:no-preference){
+  .gift:not(.is-open) .gift-art .gift-box{transform-origin:50% 100%;animation:gift-nudge 5s ease-in-out 1.5s infinite}
+  @keyframes gift-nudge{0%,88%,100%{transform:none}90%{transform:rotate(-4deg)}92%{transform:rotate(4deg)}94%{transform:rotate(-3deg)}96%{transform:rotate(2deg)}}
+}
+@media(max-width:700px){
+  .gift{flex-wrap:wrap;gap:12px 16px;padding:16px}.gift-art{width:68px}.gift-words{flex:1 1 200px}.gift>button{flex:1 1 100%}
+  .gift-words b{font-size:18px}.gift .gift-tag{font-size:12px;letter-spacing:.06em}
+  .gift-dlg{padding:44px 20px 24px}
+  .gift-item{grid-template-columns:minmax(0,1fr);gap:18px}.gift-card{max-width:280px;margin:0 auto}
+  .gift-btns>*{flex:1 1 100%}.gift-text h2{font-size:22px}
+}
+@media print{.gift{display:none}}

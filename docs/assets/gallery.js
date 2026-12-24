@@ -74,10 +74,12 @@ async function openFromHash() {
   } catch { toast(t('loadFail')); }
 }
 
+let giftBox = null;
 setupLang(() => {
   $('grid').replaceChildren(...rows.map(tile)); $('count').textContent = total ? t('count', { n: total }) : '';
   if (!rows.length) load(true); else setState(lastState);
   const d = $('detail'); if (d && d.open) d.close();
+  if (giftBox) giftBox.refresh();
 });
 let timer;
 $('q').addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(() => load(true), 350); });
@@ -99,3 +101,23 @@ $('noticeOk').onclick = () => notice.close();
 $('noticeBar').onclick = () => notice.showModal();
 let noticeSeen = null; try { noticeSeen = localStorage.getItem(NOTICE_KEY); } catch {}
 if (noticeSeen !== NOTICE_ID && !location.hash.startsWith('#card=')) notice.showModal(); // a shared card link opens its card instead
+// Gift box: gift.json is also read by the Windows program, so both open and close on the same days.
+(async () => {
+  try {
+    const r = await fetch('gift.json', { cache: 'no-cache' }); if (!r.ok) return;
+    const event = await r.json(); for (const g of event.gifts) g.card = readCard(g.card).card;
+    giftBox = GiftBox(event, {
+      lang: () => LANG === 'zh-Hant' ? 'zh' : LANG, // 'zh' in gift.json is the Windows program's Traditional Chinese
+      label: t, draw: (c, card) => ready.then(() => draw(c, card)),
+      buttons: (gift, name) => {
+        const card = { ...gift.card, sourceName: name.slice(0, 60) };
+        const save = el('button', 'btn primary big', t('dlJson')), edit = el('button', 'btn big', t('openEditor')); save.type = edit.type = 'button';
+        save.onclick = () => saveJson(card, name);
+        edit.onclick = () => { try { localStorage.setItem('e7pc-editor-import', JSON.stringify(card)); } catch { return; } location.href = 'editor.html'; };
+        return [save, edit];
+      },
+      foot: () => { const p = el('p', 'gift-foot'), a = el('a', '', t('toolLink')); a.href = CFG.zipKo; p.append(t('giftTool') + ' ', a, el('br'), t('useOnly')); return p; },
+    });
+    if (giftBox) $('noticeBar').after(giftBox.panel);
+  } catch (e) { console.warn('gift box', e); }
+})();

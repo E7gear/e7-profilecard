@@ -53,6 +53,7 @@ const TXT = {
   howTitle: ['게임에 옮기는 방법', 'Building it in the game'],
   how: ['Windows 도구(E7ProfileCard.exe)의 갤러리에서 이 작품을 바로 가져오거나, 설계 파일을 받아 내_카드 폴더에 넣은 뒤 [게임에 올리기]로 올리세요. 설계는 도구의 편집기나 이 사이트의 [편집기에서 열기]로 고칠 수도 있습니다. 직접 따라 그릴 때는 레이어 1부터 도형과 색을 고른 뒤 불투명도, 각도, 크기, 중심 순으로 맞추세요. 좌표는 카드 왼쪽 위가 기준입니다.',
         'Import this work from the gallery tab of the Windows tool (E7ProfileCard.exe), or download the design into its my_cards folder, then use [Place in the game]. You can also edit it in the tool\'s editor, or on this site with [Open in editor]. To copy it by hand, go from layer 1: pick the shape and color, then set opacity, angle, size and center. Coordinates start at the card\'s top left.'],
+  giftTool: ['Windows 프로그램에서도 같은 선물 상자를 열 수 있어요.', 'The same gift box also opens in the Windows tool.'],
   toolLink: ['Windows 도구 받기 →', 'Get the Windows tool →'],
   notFound: ['작품을 찾을 수 없습니다. 내려갔거나 아직 확인 전일 수 있습니다.', 'Work not found. It may have been removed or is not reviewed yet.'],
   // upload
@@ -116,8 +117,14 @@ const TXT = {
   confirmDel: ['이 작품을 완전히 삭제할까요? 되돌릴 수 없습니다.', 'Delete this work permanently? This cannot be undone.'],
   nothing: ['작품이 없습니다.', 'No works.'], actFail: ['처리하지 못했습니다. 다시 로그인한 뒤 시도해 주세요.', 'Action failed. Please sign in again and retry.'],
 };
-let LANG = localStorage.getItem('e7pc-lang') || ((navigator.language || '').toLowerCase().startsWith('ko') ? 'ko' : 'en');
-const t = (k, vars) => { let s = (TXT[k] || [k, k])[LANG === 'en' ? 1 : 0]; for (const [a, b] of Object.entries(vars || {})) s = s.replace('{' + a + '}', b); return s; };
+// Chinese comes from zh.js (made by build_zh.py). The web editor (build.py, lang_js) picks the language the same way.
+const LANGS = { ko: '한국어', en: 'English', 'zh-Hans': '简体中文', 'zh-Hant': '繁體中文' };
+const LOCALE = { ko: 'ko-KR', en: 'en-US', 'zh-Hans': 'zh-CN', 'zh-Hant': 'zh-TW' };
+function guessLang(l) { l = (l || '').toLowerCase(); return l.startsWith('ko') ? 'ko' : !/^zh\b/.test(l) ? 'en' : /hant|-(tw|hk|mo)\b/.test(l) ? 'zh-Hant' : 'zh-Hans'; }
+let LANG = null; try { LANG = localStorage.getItem('e7pc-lang'); } catch { /* storage blocked */ }
+if (!LANGS[LANG]) LANG = guessLang(navigator.language);
+function word(k) { const zh = LANG === 'zh-Hant' ? 0 : LANG === 'zh-Hans' ? 1 : -1; return zh >= 0 && ZH.base[k] ? ZH.base[k][zh] : (TXT[k] || [k, k])[LANG === 'ko' ? 0 : 1]; }
+const t = (k, vars) => { let s = word(k); for (const [a, b] of Object.entries(vars || {})) s = s.replace('{' + a + '}', b); return s; };
 const shapeName = k => (DATA.shapes[LANG] || DATA.shapes.ko)[k] || k;
 
 function applyText() {
@@ -125,8 +132,11 @@ function applyText() {
   for (const el of document.querySelectorAll('[data-t]')) el.textContent = t(el.dataset.t);
   for (const el of document.querySelectorAll('[data-ph]')) el.placeholder = t(el.dataset.ph);
   for (const el of document.querySelectorAll('[data-aria]')) el.setAttribute('aria-label', t(el.dataset.aria));
-  for (const b of document.querySelectorAll('#lang,.lang2')) b.textContent = LANG === 'en' ? '한국어' : 'English';
-  for (const z of document.querySelectorAll('#toolZip,.toolZip2')) z.href = LANG === 'en' ? CFG.zipEn : CFG.zipKo;
+  for (const s of document.querySelectorAll('#lang,.lang2')) {
+    if (!s.options.length) for (const [k, name] of Object.entries(LANGS)) { const o = new Option(name, k); o.lang = k; s.add(o); }
+    s.value = LANG;
+  }
+  for (const z of document.querySelectorAll('#toolZip,.toolZip2')) z.href = LANG === 'ko' ? CFG.zipKo : CFG.zipEn;
   themeLabel();
   if (setUnread.n) setUnread(setUnread.n);
 }
@@ -137,7 +147,7 @@ function themeLabel() {
 }
 function setupLang(onChange) {
   applyText();
-  for (const b of document.querySelectorAll('#lang,.lang2')) b.onclick = () => { LANG = LANG === 'en' ? 'ko' : 'en'; localStorage.setItem('e7pc-lang', LANG); applyText(); onChange && onChange(); };
+  for (const b of document.querySelectorAll('#lang,.lang2')) b.onchange = () => { LANG = b.value; try { localStorage.setItem('e7pc-lang', LANG); } catch {} applyText(); onChange && onChange(); };
   const th = $('theme');
   if (th) th.onclick = () => {
     const n = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
@@ -314,7 +324,7 @@ window.addEventListener('load', () => {
 
 // ---------- small helpers ----------
 function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
-function fmtDate(s) { const d = new Date(s); return isNaN(d) ? '' : d.toLocaleDateString(LANG === 'en' ? 'en-US' : 'ko-KR', { year: 'numeric', month: 'short', day: 'numeric' }); }
+function fmtDate(s) { const d = new Date(s); return isNaN(d) ? '' : d.toLocaleDateString(LOCALE[LANG], { year: 'numeric', month: 'short', day: 'numeric' }); }
 function fileSafe(s) { return (s || 'card').replace(/[\\/:*?"<>|]+/g, '_').slice(0, 60); }
 function saveJson(card, name) {
   const url = URL.createObjectURL(new Blob([JSON.stringify(card, null, 2)], { type: 'application/json' }));
@@ -441,7 +451,7 @@ function openDetail(row, extra) {
     btns.append(b3);
   }
   $('dhowT').textContent = t('howTitle'); $('dhow').textContent = t('how');
-  $('dtool').textContent = t('toolLink'); $('dtool').href = LANG === 'en' ? CFG.zipEn : CFG.zipKo;
+  $('dtool').textContent = t('toolLink'); $('dtool').href = LANG === 'ko' ? CFG.zipKo : CFG.zipEn;
   $('dclose').setAttribute('aria-label', t('close')); $('dclose').title = t('close'); $('dclose').onclick = () => d.close();
   const ex = $('dextra'); ex.replaceChildren(); if (extra) ex.append(extra);
   ready.then(() => show(n, false));

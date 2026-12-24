@@ -146,7 +146,7 @@ function uuid() {
 }
 function fmtTime(s) {
   const d = new Date(s); if (isNaN(d)) return '';
-  return d.toLocaleString(LANG === 'en' ? 'en-US' : 'ko-KR', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+  return d.toLocaleString(LOCALE[LANG], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
 }
 
 // Text with http(s) links made clickable (never innerHTML).
@@ -212,7 +212,7 @@ const STAFF_TXT = {
   'sys_artist:cancelled': ['운영자가 문의를 취소했습니다.', 'The operator cancelled the inquiry.'],
 };
 // Pages about the operator say "inquiry" instead of "commission".
-function staffTexts(a) { if (isStaff(a) && TXT.cmSend !== STAFF_TXT.cmSend) { Object.assign(TXT, STAFF_TXT); applyText(); } else return;
+function staffTexts(a) { if (isStaff(a) && TXT.cmSend !== STAFF_TXT.cmSend) { Object.assign(TXT, STAFF_TXT); Object.assign(ZH.base, ZH.staff); applyText(); } else return;
   for (const n of document.querySelectorAll('.mainnav a, .menu-panel a')) { if (n.getAttribute('href') === 'contact.html') n.setAttribute('aria-current', 'page'); else n.removeAttribute('aria-current'); }
 }
 const pageOf = id => id === STAFF ? 'contact.html' : 'artist.html?id=' + encodeURIComponent(id);

@@ -164,7 +164,7 @@ async function alertJob(job) {
 $('alOn').onclick = () => alertJob(async () => {
   const url = $('hook').value.trim().replace(/[?#].*$/, '');
   if (!HOOK.test(url)) return alertMsg('alBadUrl', true);
-  alertMsg('alWait'); await arpc('commission_alert_set', { p_url: url, p_lang: LANG });
+  alertMsg('alWait'); await arpc('commission_alert_set', { p_url: url, p_lang: LANG === 'ko' ? 'ko' : 'en' });
   const s = await testResult();
   if (s === 'bad') { await arpc('commission_alert_set', { p_url: '' }); return alertMsg('alGone', true); }
   $('hook').value = ''; alertView(true); alertMsg(s === 'ok' ? 'alOk' : 'alSlow');

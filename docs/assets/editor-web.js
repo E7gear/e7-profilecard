@@ -16,7 +16,7 @@
     title: ['Epic Seven Profile Card Editor | 에픽세븐 프로필 카드 편집기', 'Epic Seven Profile Card Editor | 에픽세븐 프로필 카드 편집기'],
   };
   const ZIP = 'https://github.com/E7gear/e7-profilecard/releases/latest/download/E7ProfileCard-Windows.zip';
-  const w = k => W[k][LANG === 'en' ? 1 : 0];
+  const w = k => LANG.startsWith('zh') ? ZH.editor[k][LANG === 'zh-Hant' ? 0 : 1] : W[k][LANG === 'ko' ? 0 : 1]; // ZH: zh.js
   const q = id => document.getElementById(id);
 
   document.documentElement.lang = LANG;
@@ -26,9 +26,9 @@
   // Unread commission news: this page has no network access, so show what the last gallery page found.
   const unread = () => { let n = 0; try { n = +localStorage.getItem('e7pc-unread') || 0; } catch {} document.querySelector('[data-w=commission]').classList.toggle('unread-dot', n > 0); };
   unread(); addEventListener('storage', unread);
-  q('wbLang').textContent = LANG === 'en' ? '한국어' : 'English';
+  q('wbLang').value = LANG;
   // Language: the editor's text is fixed at load, so save the choice and reload (the card is kept in localStorage).
-  q('wbLang').onclick = () => { try { localStorage.setItem('e7pc-lang', LANG === 'en' ? 'ko' : 'en'); } catch {} location.reload(); };
+  q('wbLang').onchange = () => { try { localStorage.setItem('e7pc-lang', q('wbLang').value); } catch {} location.reload(); };
   // Phones: a short icon for the theme button so the bar fits, and no floating panels (they cover the card and cannot be resized by touch).
   const narrow = matchMedia('(max-width: 480px)'), phone = matchMedia('(max-width: 820px)');
   const themeText = () => {

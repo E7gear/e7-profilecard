@@ -31,6 +31,8 @@ function row(r) {
   const info = el('div');
   info.append(el('b', '', r.title), el('div', 'muted', r.author + ' · ' + fmtDate(r.created_at) + ' · ' + r.shapes + ' ' + t('shapes') + ' · ' + t('dlCount', { n: r.downloads || 0 })));
   if (r.note) info.append(el('div', 'note', r.note));
+  const stray = strayFields(r.card);
+  if (stray.length) info.append(el('div', 'msg err', t('strayFields', { k: stray.map(k => k.slice(0, 40)).slice(0, 8).join(', ') })));
   const acts = el('div', 'acts');
   const btn = (k, cls, fn) => { const b = el('button', 'btn ' + cls, t(k)); b.onclick = async () => { b.disabled = true; try { await fn(); } catch (e) { console.error(e); toast(t('actFail')); b.disabled = false; } }; acts.append(b); };
   btn('view', '', async () => { openDetail(r, el('p', 'muted', 'id ' + r.id)); });

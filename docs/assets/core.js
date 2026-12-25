@@ -114,6 +114,7 @@ const TXT = {
   done: ['처리했습니다.', 'Done.'], deleted: ['삭제했습니다.', 'Deleted.'],
   edit: ['고치기', 'Edit'], saveEdit: ['저장', 'Save'], savedEdit: ['고쳤습니다.', 'Saved.'], cancel: ['취소', 'Cancel'],
   approve: ['공개 승인', 'Approve'], reject: ['반려', 'Reject'], remove: ['삭제', 'Delete'], view: ['보기', 'View'],
+  strayFields: ['정해지지 않은 항목이 들어 있습니다: {k}', 'Contains unexpected fields: {k}'],
   confirmDel: ['이 작품을 완전히 삭제할까요? 되돌릴 수 없습니다.', 'Delete this work permanently? This cannot be undone.'],
   nothing: ['작품이 없습니다.', 'No works.'], actFail: ['처리하지 못했습니다. 다시 로그인한 뒤 시도해 주세요.', 'Action failed. Please sign in again and retry.'],
 };
@@ -207,6 +208,25 @@ function readCard(text) {
   const card = { version: 1, application: 'epic-seven-profile-card-studio', canvas: { width: 210, height: 310 }, sourceName: name || 'card', options: OPTIONS, layers };
   if (texts.length) card.texts = texts;
   return { card, changed };
+}
+
+// Only the known fields, values untouched: what the gallery hands out never carries anything hidden along.
+const pick = (o, keys) => Object.fromEntries(keys.map(k => [k, o[k]]));
+function plainCard(c) {
+  const o = { version: 1, application: 'epic-seven-profile-card-studio', canvas: { width: 210, height: 310 },
+    sourceName: typeof c.sourceName === 'string' ? c.sourceName.slice(0, 60) : 'card', options: OPTIONS, layers: c.layers.map(l => pick(l, FIELDS)) };
+  if (Array.isArray(c.texts) && c.texts.length) o.texts = c.texts.map(x => pick(x, TFIELDS));
+  return o;
+}
+// Names of the fields a submitted card should not have (shown to the admin before approval).
+function strayFields(c) {
+  const out = new Set(), look = (o, keys, at) => { for (const k of Object.keys(o && typeof o === 'object' ? o : {})) if (!keys.includes(k)) out.add(at + k); };
+  look(c, ['version', 'application', 'canvas', 'sourceName', 'options', 'layers', 'texts'], '');
+  look(c.canvas, ['width', 'height'], 'canvas.'); look(c.options, Object.keys(OPTIONS), 'options.');
+  look(c.options && c.options.nativeScaleDimensions, ['width', 'height'], 'options.nativeScaleDimensions.');
+  for (const l of c.layers) look(l, FIELDS, 'layers.');
+  for (const x of Array.isArray(c.texts) ? c.texts : []) look(x, TFIELDS, 'texts.');
+  return [...out];
 }
 
 // ---------- drawing ----------
@@ -385,7 +405,7 @@ function openDetail(row, extra) {
     d.addEventListener('close', () => { clearInterval(d.timer); if (location.hash.startsWith('#card=')) history.replaceState(null, '', location.pathname + location.search); });
   }
   clearInterval(d.timer); d.timer = null;
-  const card = row.card, n = card.layers.length, can = $('dcan'), r = Math.min(2, window.devicePixelRatio || 1);
+  const card = plainCard(row.card), n = card.layers.length, can = $('dcan'), r = Math.min(2, window.devicePixelRatio || 1);
   can.width = Math.round(440 * r); can.height = Math.round(440 * H / W * r);
   const slide = $('dslide'); slide.max = n; slide.value = n;
   const icon = $('dlic');

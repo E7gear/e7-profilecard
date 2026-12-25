@@ -167,14 +167,16 @@ function textOk(s) {
   const a = [...s]; if (a.some(c => c.codePointAt(0) > 0xffff)) return false;
   return a.length <= (a.some(hangul) && !a.every(hangul) ? 14 : 15);
 }
-// Game text layer, always drawn above the shapes. Returns null when it cannot be used.
-function fixText(x) {
+// Game text layer. after = how many shapes lie under it; left out when it is above all of the card's n shapes.
+// Returns null when it cannot be used.
+const textAfter = (x, n) => Number.isInteger(x.after) && x.after >= 0 && x.after < n ? { after: x.after } : {};
+function fixText(x, n) {
   if (!x || typeof x !== 'object' || !TFIELDS.every(k => Object.hasOwn(x, k)) || !textOk(x.text) || typeof x.color !== 'string'
     || !DATA.palette.includes(x.color.toLowerCase()) || ![x.x, x.y, x.size, x.rotation, x.opacity].every(Number.isFinite)) return null;
   let r = ((x.rotation % 360) + 360) % 360; if (r >= 359.9995) r = 0;
   const op = Math.round(clamp(x.opacity, 0.01, 1) * 100);
   return { text: x.text, x: clamp(x.x, 0, 1), y: clamp(x.y, 0, 1), size: Math.round(clamp(x.size, 20, 140)), rotation: r,
-    color: x.color.toLowerCase(), opacity: op >= 100 ? 1 : op / 100, bold: x.bold === true };
+    color: x.color.toLowerCase(), opacity: op >= 100 ? 1 : op / 100, bold: x.bold === true, ...textAfter(x, n) };
 }
 function readCard(text) {
   let p;
@@ -200,7 +202,7 @@ function readCard(text) {
   const ts = p.texts ?? [];
   if (!Array.isArray(ts) || ts.length > 20 || ts.length + layers.length > 130) throw Error(t('badFmt'));
   const texts = ts.map((x, i) => {
-    const o = fixText(x); if (!o) throw Error(t('badFmt') + ' (T' + (i + 1) + ')');
+    const o = fixText(x, layers.length); if (!o) throw Error(t('badFmt') + ' (T' + (i + 1) + ')');
     for (const k of ['x', 'y', 'size', 'rotation', 'opacity']) if (Math.abs(o[k] - x[k]) > 1e-6) changed++;
     return o;
   });
@@ -215,7 +217,7 @@ const pick = (o, keys) => Object.fromEntries(keys.map(k => [k, o[k]]));
 function plainCard(c) {
   const o = { version: 1, application: 'epic-seven-profile-card-studio', canvas: { width: 210, height: 310 },
     sourceName: typeof c.sourceName === 'string' ? c.sourceName.slice(0, 60) : 'card', options: OPTIONS, layers: c.layers.map(l => pick(l, FIELDS)) };
-  if (Array.isArray(c.texts) && c.texts.length) o.texts = c.texts.map(x => pick(x, TFIELDS));
+  if (Array.isArray(c.texts) && c.texts.length) o.texts = c.texts.map(x => ({ ...pick(x, TFIELDS), ...textAfter(x, c.layers.length) }));
   return o;
 }
 // Names of the fields a submitted card should not have (shown to the admin before approval).
@@ -225,7 +227,7 @@ function strayFields(c) {
   look(c.canvas, ['width', 'height'], 'canvas.'); look(c.options, Object.keys(OPTIONS), 'options.');
   look(c.options && c.options.nativeScaleDimensions, ['width', 'height'], 'options.nativeScaleDimensions.');
   for (const l of c.layers) look(l, FIELDS, 'layers.');
-  for (const x of Array.isArray(c.texts) ? c.texts : []) look(x, TFIELDS, 'texts.');
+  for (const x of Array.isArray(c.texts) ? c.texts : []) look(x, [...TFIELDS, 'after'], 'texts.');
   return [...out];
 }
 
@@ -241,17 +243,22 @@ function tint(type, color) {
 function draw(canvas, card, upto) {
   const g = canvas.getContext('2d'), cw = canvas.width, ch = canvas.height, n = upto == null ? card.layers.length : upto;
   g.fillStyle = '#ebe7e8'; g.fillRect(0, 0, cw, ch);
-  for (const l of card.layers.slice(0, n)) {
+  // each text is drawn right after the shapes that lie under it, the rest once all shapes are there
+  const texts = (Array.isArray(card.texts) ? card.texts : []).slice(0, 20).map(x => fixText(x, card.layers.length)).filter(Boolean);
+  const over = k => {
+    for (const x of texts) {
+      if ((x.after ?? card.layers.length) !== k) continue;
+      g.save(); g.translate(x.x * cw, x.y * ch); g.rotate(x.rotation * Math.PI / 180); g.globalAlpha = x.opacity; g.fillStyle = x.color;
+      g.font = (x.bold ? 'bold ' : '') + (x.size * cw / W) + 'px ' + TFONT; g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.fillText(x.text, 0, 0); g.restore();
+    }
+  };
+  card.layers.slice(0, n).forEach((l, i) => {
+    over(i);
     g.save(); g.translate(l.x * cw, l.y * ch); g.rotate(l.rotation * Math.PI / 180); g.globalAlpha = l.opacity;
     const w = l.width * cw, h = l.height * ch; g.drawImage(tint(l.type, l.color), -w / 2, -h / 2, w, h); g.restore();
-  }
-  if (n < card.layers.length || !Array.isArray(card.texts)) return;
-  for (const raw of card.texts.slice(0, 20)) {
-    const x = fixText(raw); if (!x) continue;
-    g.save(); g.translate(x.x * cw, x.y * ch); g.rotate(x.rotation * Math.PI / 180); g.globalAlpha = x.opacity; g.fillStyle = x.color;
-    g.font = (x.bold ? 'bold ' : '') + (x.size * cw / W) + 'px ' + TFONT; g.textAlign = 'center'; g.textBaseline = 'middle';
-    g.fillText(x.text, 0, 0); g.restore();
-  }
+  });
+  over(n);
 }
 function makeCanvas(cssWidth) {
   const c = document.createElement('canvas'), r = Math.min(2, window.devicePixelRatio || 1);
@@ -408,13 +415,13 @@ function openDetail(row, extra) {
   const card = plainCard(row.card), n = card.layers.length, can = $('dcan'), r = Math.min(2, window.devicePixelRatio || 1);
   can.width = Math.round(440 * r); can.height = Math.round(440 * H / W * r);
   const slide = $('dslide'); slide.max = n; slide.value = n;
-  const icon = $('dlic');
+  const icon = $('dlic'), topTexts = (card.texts || []).filter(x => x.after === undefined).length;
   const info = k => {
     const l = card.layers[k - 1], pi = DATA.palette.indexOf(l.color);
     $('dlh').textContent = t('layer') + ' ' + k;
     $('dln').textContent = t('layerInfo', { s: shapeName(l.type), r: Math.floor(pi / 7) + 1, c: pi % 7 + 1 });
     $('dlv').textContent = t('layerNums', { x: Math.round(l.x * W), y: Math.round(l.y * H), w: Math.round(l.width * W), h: Math.round(l.height * H), a: +l.rotation.toFixed(1), o: Math.round(l.opacity * 100) })
-      + (k === n && card.texts?.length ? ' · ' + t('textsTop', { n: card.texts.length }) : '');
+      + (k === n && topTexts ? ' · ' + t('textsTop', { n: topTexts }) : '');
     const g = icon.getContext('2d'); g.clearRect(0, 0, 88, 88);
     const s = 60 / Math.max(l.width * W, l.height * H);
     const w = l.width * W * s, h = l.height * H * s;

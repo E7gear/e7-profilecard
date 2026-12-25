@@ -53,7 +53,7 @@
 
   function take(key) { let v = null; try { v = localStorage.getItem(key); localStorage.removeItem(key); } catch {} return v; }
   // A card is "empty" when it is still the plain white new card.
-  const isBlank = () => !texts.length && layers.length <= 1 && (!layers[0] || layers[0].type === 'square' && String(layers[0].color).toLowerCase() === '#ffffff');
+  const isBlank = () => layers.length <= 1 && (!layers[0] || layers[0].type === 'square' && String(layers[0].color).toLowerCase() === '#ffffff');
 
   (function ready() {
     if (!q('save') || !q('save').onclick) return setTimeout(ready, 50);
@@ -62,7 +62,7 @@
       const h = document.querySelector('[data-t=help4]'); if (h) h.textContent = w('help4');
       const up = document.createElement('button'); up.type = 'button'; up.id = 'wbUpload'; up.textContent = w('toUpload');
       up.onclick = () => {
-        if (!layers.length) { q('error').textContent = t('needOne'); return; }
+        if (!shapes().length) { q('error').textContent = t('needOne'); return; }
         try { localStorage.setItem('e7pc-upload-draft', JSON.stringify(project())); } catch {}
         location.href = 'upload.html';
       };
@@ -73,7 +73,7 @@
         try {
           const p = JSON.parse(raw);
           if (isBlank() || confirm(w('replace'))) {
-            load(p); sel = -1; tsel = -1; render(); if (typeof fitZoom === 'function') fitZoom();
+            load(p); sel = -1; render(); if (typeof fitZoom === 'function') fitZoom();
             q('error').textContent = w('opened');
           }
         } catch (e) { q('error').textContent = 'Error · ' + e.message; }

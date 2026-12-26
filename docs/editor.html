@@ -218,7 +218,14 @@ const bare=o=>{const c={...o};delete c.hide;delete c.lock;delete c.name;delete c
 function fixText(x){const p=Math.round(clamp(x.opacity,.01,1)*100);let r=((x.rotation%360)+360)%360;if(r>=359.9995)r=0;
  return flags(x,{text:x.text,x:clamp(x.x,0,1),y:clamp(x.y,0,1),size:Math.round(clamp(x.size,20,140)),rotation:r,color:x.color.toLowerCase(),opacity:p>=100?1:p/100,bold:!!x.bold})}
 function tfont(x){return(x.bold?'bold ':'')+(x.size*SX)+'px '+FONT}
-function tbox(x){ctx.save();ctx.font=tfont(x);const w=ctx.measureText(x.text).width;ctx.restore();return[w+20*SX,(x.size+20)*SY]}
+// Text centered on 0,0 with spaces as wide as in the game (measured 2026-12-27): full-width space 1 em (the program types
+// EM QUAD and EM SPACE as that), any other space 0.2 em, invisible fillers an empty box, spaces at the end ignored.
+// Returns the width; "only" measures without drawing.
+function gtext(g,s,em,only){const P=s.replace(/[\u200b\ufeff\u2800\u3164]/g,'□').trimEnd().split(/(\s)/).filter(Boolean),
+ A=P.map(p=>/^\s$/.test(p)?em*(/[\u2001\u2003\u3000]/.test(p)?1:.2):g.measureText(p).width),w=A.reduce((a,b)=>a+b,0);if(only)return w;
+ if(P.length<2){g.fillText(P[0]||'',0,0);return w}
+ g.save();g.textAlign='left';let x=-w/2;P.forEach((p,i)=>{if(p.trim())g.fillText(p,x,0);x+=A[i]});g.restore();return w}
+function tbox(x){ctx.save();ctx.font=tfont(x);const w=gtext(ctx,x.text,x.size*SX,true);ctx.restore();return[w+20*SX,(x.size+20)*SY]}
 
 function validate(p){
  if(!p||p.version!==1||p.application!=='epic-seven-profile-card-studio'||!Array.isArray(p.layers)||!p.layers.length||p.layers.length>130)throw Error(t('badFmt'));
@@ -274,7 +281,7 @@ function paint(exporting=false){
  ctx.fillStyle='#ebe7e8';ctx.fillRect(0,0,can.width,can.height);
  const faint=!exporting&&$('showHidden').checked;
  for(const l of layers){if(l.hide&&!exporting&&!faint)continue;ctx.save();ctx.translate(l.x*can.width,l.y*can.height);ctx.rotate(l.rotation*Math.PI/180);ctx.globalAlpha=l.opacity*(l.hide&&!exporting?.25:1);
-  if(isT(l)){ctx.fillStyle=l.color;ctx.font=tfont(l);ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(l.text,0,0)}else drawShape(ctx,l,l.width*can.width,l.height*can.height);ctx.restore()}
+  if(isT(l)){ctx.fillStyle=l.color;ctx.font=tfont(l);ctx.textAlign='center';ctx.textBaseline='middle';gtext(ctx,l.text,l.size*SX)}else drawShape(ctx,l,l.width*can.width,l.height*can.height);ctx.restore()}
  if(exporting)return;
  if(ref&&$('refShow').checked){ctx.save();ctx.globalAlpha=$('refAlpha').value/100;const k=Math.max(can.width/ref.img.width,can.height/ref.img.height)*ref.scale;
   const w=ref.img.width*k,h=ref.img.height*k;ctx.drawImage(ref.img,(.5+ref.ox)*can.width-w/2,(.5+ref.oy)*can.height-h/2,w,h);ctx.restore()}
@@ -315,8 +322,8 @@ function preview(){
  if(l&&!tx){const k=Math.min((c.height-24)/(l.height*BH),(c.width-24)/(l.width*BW),4),w=l.width*BW*k,h=l.height*BH*k;
   g.save();g.translate(c.width/2,c.height/2);g.rotate(l.rotation*Math.PI/180);g.globalAlpha=l.opacity;drawShape(g,l,w,h);g.restore()}
  else if(tx){g.save();g.fillStyle=tx.color;g.globalAlpha=tx.opacity;g.textAlign='center';g.textBaseline='middle';let s=Math.min(tx.size*2.2,c.height*.6);
-  g.font=(tx.bold?'bold ':'')+s+'px '+FONT;const m=g.measureText(tx.text).width;if(m>c.width-20){s*=(c.width-20)/m;g.font=(tx.bold?'bold ':'')+s+'px '+FONT}
-  g.translate(c.width/2,c.height/2);g.rotate(tx.rotation*Math.PI/180);g.fillText(tx.text,0,0);g.restore()}
+  g.font=(tx.bold?'bold ':'')+s+'px '+FONT;const m=gtext(g,tx.text,s,true);if(m>c.width-20){s*=(c.width-20)/m;g.font=(tx.bold?'bold ':'')+s+'px '+FONT}
+  g.translate(c.width/2,c.height/2);g.rotate(tx.rotation*Math.PI/180);gtext(g,tx.text,s);g.restore()}
 }
 function store(){try{localStorage.setItem(KEY,JSON.stringify({...project(o=>o),folders}))}catch{}}
 function snapshot(){return JSON.stringify({n:$('name').value,l:layers,...(Object.keys(folders).length?{g:Object.fromEntries(Object.entries(folders).map(([k,f])=>[k,f.name]))}:{})})}

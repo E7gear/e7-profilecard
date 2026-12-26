@@ -240,6 +240,13 @@ function tint(type, color) {
   const g = c.getContext('2d'); g.drawImage(pic, 0, 0); g.globalCompositeOperation = 'source-in'; g.fillStyle = color; g.fillRect(0, 0, c.width, c.height);
   tints.set(key, c); return c;
 }
+// Text centered on 0,0 with spaces as wide as in the game (measured 2026-12-27): full-width space 1 em (the program types
+// EM QUAD and EM SPACE as that), any other space 0.2 em, invisible fillers an empty box, spaces at the end ignored.
+// Returns the width; "only" measures without drawing.
+function gtext(g,s,em,only){const P=s.replace(/[\u200b\ufeff\u2800\u3164]/g,'□').trimEnd().split(/(\s)/).filter(Boolean),
+ A=P.map(p=>/^\s$/.test(p)?em*(/[\u2001\u2003\u3000]/.test(p)?1:.2):g.measureText(p).width),w=A.reduce((a,b)=>a+b,0);if(only)return w;
+ if(P.length<2){g.fillText(P[0]||'',0,0);return w}
+ g.save();g.textAlign='left';let x=-w/2;P.forEach((p,i)=>{if(p.trim())g.fillText(p,x,0);x+=A[i]});g.restore();return w}
 function draw(canvas, card, upto) {
   const g = canvas.getContext('2d'), cw = canvas.width, ch = canvas.height, n = upto == null ? card.layers.length : upto;
   g.fillStyle = '#ebe7e8'; g.fillRect(0, 0, cw, ch);
@@ -250,7 +257,7 @@ function draw(canvas, card, upto) {
       if ((x.after ?? card.layers.length) !== k) continue;
       g.save(); g.translate(x.x * cw, x.y * ch); g.rotate(x.rotation * Math.PI / 180); g.globalAlpha = x.opacity; g.fillStyle = x.color;
       g.font = (x.bold ? 'bold ' : '') + (x.size * cw / W) + 'px ' + TFONT; g.textAlign = 'center'; g.textBaseline = 'middle';
-      g.fillText(x.text, 0, 0); g.restore();
+      gtext(g, x.text, x.size * cw / W); g.restore();
     }
   };
   card.layers.slice(0, n).forEach((l, i) => {

@@ -14,7 +14,7 @@ function session() {
 }
 function signedOut(text) {
   token = null; sessionStorage.removeItem(SKEY);
-  $('login').hidden = false; $('logout').hidden = true; $('tabs').hidden = true; $('list').replaceChildren();
+  $('login').hidden = false; $('logout').hidden = true; $('tabs').hidden = $('syncRow').hidden = true; $('list').replaceChildren();
   $('who').textContent = text || ''; $('state').textContent = '';
 }
 async function call(path, opt = {}) {
@@ -79,6 +79,44 @@ function artistRow(a) {
   };
   acts.append(view, hide); box.append(avatar(a, 72), info, acts); return box;
 }
+// ---------- published works: designs come from the site's own files; only what is not there yet is read from the database ----------
+async function designs(ids) {
+  const out = {};
+  for (let i = 0; i < ids.length; i += 40) {
+    const { data } = await call(REST + '?select=id,card&id=in.(' + ids.slice(i, i + 40).join(',') + ')');
+    for (const r of data) out[r.id] = r.card;
+  }
+  return out;
+}
+async function fillCards(data) {
+  if (!Works.list) await Works.load().catch(() => {});
+  const have = new Set((Works.list || []).map(r => r.id));
+  await Promise.all(data.map(async r => { if (have.has(r.id)) r.card = await Works.card(r.id).catch(() => null); }));
+  const left = data.filter(r => !r.card), got = left.length ? await designs(left.map(r => r.id)) : {};
+  for (const r of left) r.card = got[r.id];
+}
+// Saves cards_sync_*.json for sync_cards.py: every published work without its design, plus the designs the site lacks.
+async function exportForSite() {
+  await Works.load(); // the files as they are now, not as they were when the page opened
+  const have = new Set(Works.list.map(r => r.id)), works = [];
+  for (let last = null, more = true; more;) {
+    const after = last ? '&id=gt.' + last : '';
+    const { data } = await call(REST + '?select=id,created_at,title,author,note,layers:shapes,downloads,downloads_month,downloads_week&status=eq.approved' + after + '&order=id.asc&limit=500');
+    works.push(...data); more = data.length === 500; if (more) last = data[data.length - 1].id;
+  }
+  const fresh = works.filter(r => !have.has(r.id)).map(r => r.id), cards = await designs(fresh), now = new Set(works.map(r => r.id));
+  if (fresh.some(id => !cards[id])) throw Error('a design is missing');
+  const d = new Date(), z = n => String(n).padStart(2, '0'), a = el('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify({ version: 1, at: d.toISOString(), works, cards })], { type: 'application/json' }));
+  a.download = 'cards_sync_' + d.getFullYear() + z(d.getMonth() + 1) + z(d.getDate()) + '_' + z(d.getHours()) + z(d.getMinutes()) + '.json';
+  a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+  return { n: works.length, a: fresh.length, r: Works.list.filter(r => !now.has(r.id)).length };
+}
+$('sync').onclick = async () => {
+  $('sync').disabled = true; $('syncMsg').textContent = t('loading');
+  try { $('syncMsg').textContent = t('syncDone', await exportForSite()); }
+  catch (e) { console.error(e); $('syncMsg').textContent = t('actFail'); } finally { $('sync').disabled = false; }
+};
 async function list() {
   const my = ++seq; // a newer tab click cancels this load
   $('state').textContent = t('loading'); $('list').replaceChildren();
@@ -97,7 +135,8 @@ async function list() {
     for (let last = null, more = true; more;) {
       const op = order === 'asc' ? 'gt' : 'lt';
       const after = last ? '&or=' + encodeURIComponent('(created_at.' + op + '."' + last.created_at + '",and(created_at.eq."' + last.created_at + '",id.' + op + '.' + last.id + '))') : '';
-      const { data } = await call(REST + '?select=id,created_at,title,author,note,card,shapes,status,downloads&status=eq.' + status + after + '&order=created_at.' + order + ',id.' + order + '&limit=' + PAGE);
+      const { data } = await call(REST + '?select=id,created_at,title,author,note,' + (status === 'approved' ? '' : 'card,') + 'shapes,status,downloads&status=eq.' + status + after + '&order=created_at.' + order + ',id.' + order + '&limit=' + PAGE);
+      if (status === 'approved') await fillCards(data);
       if (my !== seq) return;
       rows.push(...data); $('list').append(...data.map(row));
       last = data[data.length - 1]; more = data.length === PAGE;
@@ -114,7 +153,7 @@ async function start() {
     const { data: isAdmin } = await call('/rest/v1/rpc/is_profile_card_admin', { method: 'POST', body: {} });
     $('login').hidden = true; $('logout').hidden = false;
     if (!isAdmin) { $('who').textContent = name + ' · ' + t('notAdmin') + ' (user id: ' + user.id + ')'; return; }
-    $('who').textContent = name; $('tabs').hidden = false; list();
+    $('who').textContent = name; $('tabs').hidden = $('syncRow').hidden = false; list();
   } catch (e) { if (e.status !== 401) console.error(e); if (token) $('who').textContent = t('loadFail'); }
 }
 

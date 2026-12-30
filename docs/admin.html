@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://eadfgrdofshzaigathoe.supabase.co https://cdn.discordapp.com; connect-src https://eadfgrdofshzaigathoe.supabase.co; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://eadfgrdofshzaigathoe.supabase.co https://cdn.discordapp.com; connect-src 'self' https://eadfgrdofshzaigathoe.supabase.co; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="robots" content="noindex">
 <title>Review · Profile Card Gallery</title>
@@ -64,13 +64,14 @@
   <button type="button" data-s="rejected" data-t="rejected" aria-pressed="false"></button>
   <button type="button" data-s="artists" data-t="cmAdminTab" aria-pressed="false"></button>
 </div>
+<div class="who-row" id="syncRow" hidden><button class="btn" id="sync" type="button" data-t="syncBtn"></button><p class="muted" id="syncMsg" role="status"></p></div>
 <div class="alist" id="list"></div>
 <div class="state" id="state" role="status"></div>
 </main>
 <script src="assets/data.js?v=b7873c8881"></script>
-<script src="assets/zh.js?v=656c22fd55"></script>
-<script src="assets/core.js?v=f26b5742f8"></script>
+<script src="assets/zh.js?v=1dcb74eb2b"></script>
+<script src="assets/core.js?v=07ada19f40"></script>
 <script src="assets/commission.js?v=d8f7ad6a0c"></script>
-<script src="assets/admin.js?v=e05bd5b621"></script>
+<script src="assets/admin.js?v=485f4d3acc"></script>
 </body>
 </html>

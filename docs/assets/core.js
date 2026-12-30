@@ -117,6 +117,7 @@ const TXT = {
   tm10h: ["10. 약관 변경","10. Changes"],
   tm10: ["약관을 바꿀 때는 이 페이지에 시행일과 함께 알립니다.","Changes to these terms are posted on this page with an effective date."],
   // admin
+  syncBtn: ["사이트 반영 파일 받기", "Export for the site"], syncDone: ["받았습니다: 공개 작품 {n}점, 새 작품 {a}점, 내려갈 작품 {r}점. 이 파일을 반영하고 배포해야 갤러리에 보입니다.", "Saved: {n} published, {a} new, {r} to be taken down. The gallery changes once this file is applied and deployed."],
   adTitle: ['작품 확인', 'Review'], adminBadge: ['관리자', 'Admin'], login: ['GitHub로 로그인', 'Sign in with GitHub'], logout: ['로그아웃', 'Sign out'],
   notAdmin: ['관리자 계정이 아닙니다.', 'This account is not an admin.'],
   expired: ['로그인이 만료되었습니다. 다시 로그인해 주세요.', 'Session expired. Please sign in again.'],

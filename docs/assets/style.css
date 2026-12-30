@@ -412,3 +412,19 @@ dialog.notice::backdrop{background:rgba(24,16,26,.62)}
 .until{margin:-8px 0 20px;font-size:14px;word-break:keep-all}
 .notice .how p{margin:0 0 14px}
 .notice h2:focus{outline:0}
+
+/* this month's server cost (support.js) */
+.support{display:flex;align-items:center;justify-content:space-between;gap:16px 32px;flex-wrap:wrap;margin-top:40px;padding-block:24px;border-top:1px solid var(--line)}
+.support-main{flex:1 1 320px;max-width:760px}
+.support-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:15px}
+.support-head span{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.support-bar{height:10px;margin:8px 0 10px;border-radius:5px;background:var(--chip);overflow:hidden}
+.support-bar i{display:block;height:100%;border-radius:5px;background:var(--accent)}
+.support p{margin:4px 0 0;font-size:13px;color:var(--muted)}
+.support .btn svg,.support-go svg{color:var(--accent-text);flex:none}
+.support-line{display:flex;align-items:center;gap:6px 14px;flex-wrap:wrap;position:relative;margin-top:10px;padding:12px 48px 12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--surface);font-size:14px}
+.support-line p{margin:0;flex:1 1 220px;color:var(--ink2)}
+.support-go{display:inline-flex;align-items:center;gap:6px;min-height:32px;font-weight:700}
+.support-x{position:absolute;top:4px;right:4px;width:40px;height:40px;border:0;background:none;color:var(--muted);font:20px/1 var(--sans);cursor:pointer;border-radius:8px}
+.support-x:hover{color:var(--ink)}
+@media(max-width:560px){.support .btn{width:100%}}

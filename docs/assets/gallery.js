@@ -1,27 +1,17 @@
 'use strict';
-const PAGE = 24, COLS = 'id,created_at,title,author,note,card,shapes,downloads', small = new Map();
-let rows = [], offset = 0, total = 0, seq = 0, order = 'new', lastState = null;
-// desc/asc are the values older cached pages still send
-const SORT = {
-  new: 'created_at.desc', desc: 'created_at.desc', old: 'created_at.asc', asc: 'created_at.asc',
-  pop: 'downloads.desc,created_at.desc',
-  month: 'downloads_month.desc,downloads.desc,created_at.desc',
-  week: 'downloads_week.desc,downloads.desc,created_at.desc',
-};
-// downloads in the last 30 / 7 days: computed columns added by popular.sql
+const PAGE = 24, small = new Map();
+let rows = [], found = [], offset = 0, seq = 0, order = 'new', lastState = null;
+// Works come from cards/index.json; designs are fetched only for the tiles on screen.
+const NEWER = (a, b) => b.created_at.localeCompare(a.created_at), MOST = f => (a, b) => b[f] - a[f] || b.downloads - a.downloads || NEWER(a, b);
+const SORT = { new: NEWER, old: (a, b) => NEWER(b, a), pop: MOST('downloads'), month: MOST('downloads_month'), week: MOST('downloads_week') };
 const PERIOD = { month: 'downloads_month', week: 'downloads_week' }, PERIOD_TXT = { downloads_month: 'dlMonth', downloads_week: 'dlWeek' };
-let periodOk = true; // false when the database does not have them yet: fall back to all-time popularity
 
-function query() {
-  const q = $('q').value.trim().replace(/[,()*%\\.:"']/g, ' ').trim();
-  const o = PERIOD[order] && !periodOk ? 'pop' : order, f = PERIOD[o];
-  let p = REST + '?select=' + COLS + (f ? ',' + f : '') + '&status=eq.approved&order=' + (SORT[o] || SORT.new) + ',id.asc'
-    + '&limit=' + PAGE + '&offset=' + offset;
-  if (q) p += '&or=' + encodeURIComponent('(title.ilike.*' + q + '*,author.ilike.*' + q + '*)');
-  return p;
+function search() {
+  const q = $('q').value.trim().toLowerCase();
+  return Works.list.filter(r => !q || r.title.toLowerCase().includes(q) || r.author.toLowerCase().includes(q)).sort(SORT[order] || SORT.new);
 }
 function subline(row, s) {
-  const f = Object.keys(PERIOD_TXT).find(k => row[k] != null);
+  const f = PERIOD[order];
   const dl = f ? t(PERIOD_TXT[f], { n: row[f] }) : t('dlCount', { n: row.downloads || 0 });
   s.replaceChildren(el('span', '', row.author), el('span', '', t('layersN', { n: row.card.layers.length }) + ' · ' + dl));
 }
@@ -45,23 +35,28 @@ function setState(kind) {
   if (kind === 'fail') { const r = el('button', 'btn', t('retry')); r.type = 'button'; r.onclick = () => load(true); box.append(el('br'), r); }
   if (kind === 'empty') { const a = el('a', 'btn primary', t('navUpload')); a.href = 'upload.html'; box.append(el('br'), a); }
 }
+function showUntil() {
+  let p = $('until'); if (!Works.until) { if (p) p.remove(); return; }
+  if (!p) { p = el('p', 'muted until'); p.id = 'until'; document.querySelector('.works-head').after(p); }
+  p.textContent = t('galUntil', { d: fmtDate(Works.until + 'T00:00') });
+}
 async function load(reset) {
   const my = ++seq;
   if (reset) { offset = 0; rows = []; $('grid').replaceChildren(...skeleton(8)); }
   setState(reset ? null : 'loading'); $('more').hidden = true;
   try {
-    const [{ data, range }] = await Promise.all([api(query(), { prefer: 'count=exact' }), ready]);
+    // Asked for again on every fresh look, so a removed work disappears; unchanged, it costs almost nothing.
+    if (reset) { await Promise.all([Works.load(), ready]); if (my !== seq) return; found = search(); showUntil(); }
+    const data = await Promise.all(found.slice(offset, offset + PAGE).map(async r => Object.assign(r, { card: await Works.card(r.id) })));
     if (my !== seq) return;
     if (reset) $('grid').replaceChildren();
-    total = +((range || '').split('/')[1]) || 0;
     for (const r of data) { rows.push(r); $('grid').append(tile(r)); }
     offset += data.length;
-    $('count').textContent = t('count', { n: total });
+    $('count').textContent = t('count', { n: found.length });
     setState(rows.length ? null : ($('q').value.trim() ? 'noMatch' : 'empty'));
-    $('more').hidden = offset >= total;
+    $('more').hidden = offset >= found.length;
   } catch (e) {
     if (my !== seq) return;
-    if (PERIOD[order] && periodOk && e && e.status === 400) { periodOk = false; console.warn('period sort unavailable', e); return load(reset); }
     console.error(e); $('grid').replaceChildren(); setState('fail');
   }
 }
@@ -69,14 +64,14 @@ async function openFromHash() {
   const m = location.hash.match(/^#card=([0-9a-f-]{36})$/i); if (!m) return;
   try {
     await ready;
-    const { data } = await api(REST + '?select=' + COLS + '&status=eq.approved&id=eq.' + m[1]);
-    if (data && data[0]) openDetail(data[0]); else toast(t('notFound'));
+    const row = (Works.list || await Works.load()).find(r => r.id === m[1].toLowerCase());
+    if (row) openDetail(Object.assign(row, { card: await Works.card(row.id) })); else toast(t('notFound'));
   } catch { toast(t('loadFail')); }
 }
 
 let giftBox = null;
 setupLang(() => {
-  $('grid').replaceChildren(...rows.map(tile)); $('count').textContent = total ? t('count', { n: total }) : '';
+  $('grid').replaceChildren(...rows.map(tile)); $('count').textContent = found.length ? t('count', { n: found.length }) : ''; showUntil();
   if (!rows.length) load(true); else setState(lastState);
   const d = $('detail'); if (d && d.open) d.close();
   if (giftBox) giftBox.refresh();

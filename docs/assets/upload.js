@@ -41,11 +41,12 @@ async function send() {
     current = null; $('raw').value = ''; $('title').value = ''; $('note').value = ''; $('agree').checked = false; $('info').replaceChildren();
     $('prev').getContext('2d').clearRect(0, 0, 9999, 9999);
   } catch (e) {
-    console.error(e); msg(/queue full/.test(e.message) ? t('full') : t('sendFail'), 'err');
+    console.error(e); msg(e.status === 402 ? t('srvPaused') : /queue full/.test(e.message) ? t('full') : t('sendFail'), 'err');
   } finally { $('send').disabled = false; }
 }
 
 setupLang(() => { if (current) take(current); });
+api(REST + '?select=id&limit=1').catch(() => {}); // tells people before they fill in the form when the server is paused
 $('author').value = localStorage.getItem('e7pc-author') || '';
 $('pick').onclick = () => $('file').click();
 $('file').onchange = async e => { const f = e.target.files[0]; if (f) { $('raw').value = ''; await take(await f.text()); } e.target.value = ''; };

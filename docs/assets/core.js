@@ -36,6 +36,8 @@ const TXT = {
   empty: ['아직 공개된 작품이 없습니다', 'No works yet'], emptySub: ['첫 작품을 등록해 주세요.', 'Be the first to submit one.'],
   noMatch: ['검색 결과가 없습니다', 'No matching works'], noMatchSub: ['다른 작품명이나 업로더 이름으로 찾아보세요.', 'Try another title or uploader.'],
   more: ['작품 더 불러오기', 'Load more works'], loading: ['불러오는 중…', 'Loading…'],
+  srvPaused: ["지금은 작품 등록과 커미션을 쓸 수 없습니다. 이용자가 늘어 서버의 이번 달 사용 한도를 넘었고, 한도가 초기화되면 다시 열립니다. 작품 보기와 받기, 편집기는 그대로 쓸 수 있습니다.", "Submissions and commissions are unavailable for now. The site passed this month's server limit and they will open again when it resets. Browsing and downloading works and the editor still work."],
+  galUntil: ["{d}까지 공개된 작품입니다. 서버 사용 한도 때문에 새 작품과 받은 수는 잠시 반영되지 않습니다.", "Works published up to {d}. New works and download counts are on hold because of a server limit."],
   loadFail: ['작품을 불러오지 못했습니다', 'Could not load the works'], loadFailSub: ['잠시 뒤 다시 시도해 주세요.', 'Please try again in a moment.'], retry: ['다시 시도', 'Try again'],
   procTitle: ['한 장의 카드가 완성되기까지', 'From design to profile card'],
   p1t: ['도구 내려받기', 'Get the tool'], p1: ['압축을 풀고 실행합니다. 별도의 설치 과정은 없습니다.', 'Unzip and run. Nothing to install.'],
@@ -281,10 +283,32 @@ async function api(path, { method = 'GET', body, token, prefer } = {}) {
   const r = await fetch(CFG.url + path, { method, headers: h, body: body === undefined ? undefined : JSON.stringify(body) });
   const text = await r.text();
   let data = null; try { data = text ? JSON.parse(text) : null; } catch { data = text; }
-  if (!r.ok) { const e = Error((data && data.message) || ('HTTP ' + r.status)); e.status = r.status; throw e; }
+  if (!r.ok) { const e = Error((data && data.message) || ('HTTP ' + r.status)); e.status = r.status; if (r.status === 402) serverPaused(); throw e; }
   return { data, range: r.headers.get('content-range') };
 }
 const REST = '/rest/v1/' + CFG.table;
+// The database answers 402 while its monthly traffic limit is used up. The gallery page reads files and has its own line.
+function serverPaused() {
+  if ($('srvPaused') || $('grid')) return;
+  const p = el('p', 'srv-paused', t('srvPaused')); p.id = 'srvPaused'; p.dataset.t = 'srvPaused'; p.setAttribute('role', 'status');
+  (document.querySelector('main') || document.body).prepend(p);
+}
+
+// ---------- public works, as files of this site (made by make_cards.py; no database traffic) ----------
+const Works = {
+  list: null, until: '', cards: new Map(),
+  async load() {
+    const r = await fetch('cards/index.json', { cache: 'no-cache' }); if (!r.ok) throw Error('HTTP ' + r.status);
+    const x = await r.json(); this.until = x.until || ''; return this.list = x.works;
+  },
+  card(id) {
+    if (!this.cards.has(id)) {
+      const p = fetch('cards/' + id + '.json').then(r => { if (!r.ok) throw Error('HTTP ' + r.status); return r.json(); });
+      p.catch(() => this.cards.delete(id)); this.cards.set(id, p);
+    }
+    return this.cards.get(id);
+  },
+};
 
 // ---------- artist sign-in (Discord, kept in localStorage with refresh) ----------
 const AKEY = 'e7pc-artist-session';
@@ -381,7 +405,7 @@ async function countDownload(row) {
   try {
     const { data } = await api('/rest/v1/rpc/profile_card_download', { method: 'POST', body: { card_id: row.id } });
     if (Number.isFinite(data)) { row.downloads = data; document.dispatchEvent(new CustomEvent('card-downloads', { detail: row })); }
-  } catch (e) { console.warn(e); }
+  } catch (e) { try { localStorage.removeItem(key); } catch {} console.warn(e); }
 }
 
 // ---------- card detail dialog (gallery and admin) ----------

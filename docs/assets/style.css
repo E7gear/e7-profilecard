@@ -408,3 +408,5 @@ dialog.notice::backdrop{background:rgba(24,16,26,.62)}
 .notice p{margin:0 0 14px}
 .notice ul{margin:0 0 14px;padding:14px 16px 14px 34px;border-radius:10px;background:var(--chip)}
 .notice .dbtns{margin-top:22px;justify-content:flex-end}
+.srv-paused{box-sizing:border-box;width:min(100%,1136px);margin:64px auto 0;padding:14px 18px;border:1px solid var(--accent);border-radius:10px;background:var(--surface);color:var(--ink);font-size:14px;line-height:1.6;word-break:keep-all}
+.until{margin:-8px 0 20px;font-size:14px;word-break:keep-all}

@@ -422,9 +422,14 @@ dialog.notice::backdrop{background:rgba(24,16,26,.62)}
 .support-bar i{display:block;height:100%;border-radius:5px;background:var(--accent)}
 .support p{margin:4px 0 0;font-size:13px;color:var(--muted)}
 .support .btn svg,.support-go svg{color:var(--accent-text);flex:none}
+.support-top{display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:6px 16px;background:var(--accent);color:#fff;font-size:14px;line-height:1.4;text-decoration:none}
+.support-top:hover{background:var(--accent-h);color:#fff}
+.support-top svg{flex:none}
+.support-top .support-pitch{margin-right:10px}
+.support-top span:last-child{font-weight:700;text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
 .support-line{display:flex;align-items:center;gap:6px 14px;flex-wrap:wrap;position:relative;margin-top:10px;padding:12px 48px 12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--surface);font-size:14px}
 .support-line p{margin:0;flex:1 1 220px;color:var(--ink2)}
 .support-go{display:inline-flex;align-items:center;gap:6px;min-height:32px;font-weight:700}
 .support-x{position:absolute;top:4px;right:4px;width:40px;height:40px;border:0;background:none;color:var(--muted);font:20px/1 var(--sans);cursor:pointer;border-radius:8px}
 .support-x:hover{color:var(--ink)}
-@media(max-width:560px){.support .btn{width:100%}}
+@media(max-width:560px){.support .btn{width:100%}.support-pitch{display:none}}

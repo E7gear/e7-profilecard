@@ -5,14 +5,14 @@
 // Without the file nothing is shown, and a language without its https address shows nothing; in another month only the button stays, so an old amount never looks current.
 const SUPPORT_KEY = 'e7pc-support-closed';
 const SUPPORT_TXT = {
-  ko: { title: '{m} 서버비', sum: '${r} / ${g}', done: '이번 달 서버비를 모두 모았습니다. 더 모인 금액은 다음 달 서버비로 씁니다.', plain: '서버 운영비', top: '무료로 운영하는 갤러리입니다. 서버가 배고프지 않게 도와주세요.', give: '서버 밥 주기',
-    about: '패트리온으로 받는 보상 없는 자율 후원입니다. 후원하지 않아도 모든 기능은 무료이며, 모인 금액은 서버비와 도메인 비용에만 씁니다.', date: '{d} 기준 · 운영자가 직접 갱신', said: '카드를 받았습니다. 갤러리가 도움이 됐다면 서버비를 보태 주세요.', close: '닫기' },
-  en: { title: 'Server cost for {m}', sum: '${r} of ${g}', done: 'This month is covered. Anything extra goes to next month\'s server cost.', plain: 'Server costs', top: 'This gallery is free. Help keep the server fed.', give: 'Feed the server',
-    about: 'Voluntary support through Patreon, with no rewards. Everything stays free either way, and the money only pays for the server and domain.', date: 'As of {d} · updated by hand', said: 'Card downloaded. If the gallery helped you, you can chip in for the server.', close: 'Close' },
-  'zh-Hant': { title: '{m}伺服器費用', sum: '${r} / ${g}', done: '本月的伺服器費用已湊齊，多出的金額會用於下個月。', plain: '伺服器費用', top: '本作品集免費營運，別讓伺服器餓肚子。', give: '餵飽伺服器',
-    about: '這是透過 Patreon 進行、沒有回饋的自願贊助。無論是否贊助，所有功能都免費，款項只用於伺服器與網域費用。', date: '截至 {d} · 由營運者手動更新', said: '卡片已下載。如果作品集對你有幫助，歡迎贊助伺服器費用。', close: '關閉' },
-  'zh-Hans': { title: '{m}服务器费用', sum: '${r} / ${g}', done: '本月的服务器费用已凑齐，多出的金额会用于下个月。', plain: '服务器费用', top: '本画廊免费运营，别让服务器饿肚子。', give: '喂饱服务器',
-    about: '这是通过 Patreon 进行、没有回报的自愿赞助。无论是否赞助，所有功能都免费，款项只用于服务器与域名费用。', date: '截至 {d} · 由运营者手动更新', said: '卡片已下载。如果画廊对你有帮助，欢迎赞助服务器费用。', close: '关闭' },
+  ko: { title: '{m} 서버비', sum: '${r} / ${g}', done: '이번 달 서버비를 모두 모았습니다. 더 모인 금액은 다음 달 서버비로 씁니다.', plain: '서버 운영비', top: '서버비가 모이는 즉시 서버를 늘리겠습니다. 서버가 배고프지 않게 도와주세요.', give: '서버 밥 주기',
+    about: '한 달 서버비가 모이면 바로 서버를 늘리겠습니다. 패트리온으로 받는 보상 없는 자율 후원이며, 후원하지 않아도 모든 기능은 무료입니다. 모인 금액은 서버비와 도메인 비용에만 씁니다.', date: '{d} 기준 · 운영자가 직접 갱신', said: '카드를 받았습니다. 갤러리가 도움이 됐다면 서버비를 보태 주세요.', close: '닫기' },
+  en: { title: 'Server cost for {m}', sum: '${r} of ${g}', done: 'This month is covered. Anything extra goes to next month\'s server cost.', plain: 'Server costs', top: 'The server grows as soon as its cost is covered. Help keep it fed.', give: 'Feed the server',
+    about: 'As soon as one month of server cost comes in, the server gets a bigger plan. Voluntary support through Patreon, with no rewards. Everything stays free either way, and the money only pays for the server and domain.', date: 'As of {d} · updated by hand', said: 'Card downloaded. If the gallery helped you, you can chip in for the server.', close: 'Close' },
+  'zh-Hant': { title: '{m}伺服器費用', sum: '${r} / ${g}', done: '本月的伺服器費用已湊齊，多出的金額會用於下個月。', plain: '伺服器費用', top: '湊齊伺服器費用後，將立即擴充伺服器。別讓伺服器餓肚子。', give: '餵飽伺服器',
+    about: '湊齊一個月的伺服器費用後，將立即擴充伺服器。這是透過 Patreon 進行、沒有回饋的自願贊助。無論是否贊助，所有功能都免費，款項只用於伺服器與網域費用。', date: '截至 {d} · 由營運者手動更新', said: '卡片已下載。如果作品集對你有幫助，歡迎贊助伺服器費用。', close: '關閉' },
+  'zh-Hans': { title: '{m}服务器费用', sum: '${r} / ${g}', done: '本月的服务器费用已凑齐，多出的金额会用于下个月。', plain: '服务器费用', top: '凑齐服务器费用后，将立即扩充服务器。别让服务器饿肚子。', give: '喂饱服务器',
+    about: '凑齐一个月的服务器费用后，将立即扩充服务器。这是通过 Patreon 进行、没有回报的自愿赞助。无论是否赞助，所有功能都免费，款项只用于服务器与域名费用。', date: '截至 {d} · 由运营者手动更新', said: '卡片已下载。如果画廊对你有帮助，欢迎赞助服务器费用。', close: '关闭' },
 };
 (async () => {
   let s; try { const r = await fetch('support.json', { cache: 'no-cache' }); if (!r.ok) return; s = await r.json(); } catch { return; }

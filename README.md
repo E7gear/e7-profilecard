@@ -7,7 +7,7 @@ GPT가 만든 도형 설계(card.json)를 에픽세븐 PC 버전 프로필 카�
 **카드 갤러리:** [e7gear.github.io/e7-profilecard](https://e7gear.github.io/e7-profilecard/) — 다른 사람이 만든 카드를 구경하고 card.json을 받거나, 내 카드를 올려 공유할 수 있습니다.
 
 ### AI로 만들 때 추천 설정
-- 모델: **GPT 6.3 Astra 이상급** AI를 추천합니다.
+- 모델: **GPT 6.3 Astra 이상급** AI를 추천합니다. (Claude Opus 5.6도 작업 확인)
 - 추론(생각) 강도: **Extra High 이상**을 추천합니다.
 - 더 낮은 모델이나 추론 강도에서는 도형 수가 모자라거나 모양이 크게 어긋날 수 있습니다.
 
@@ -43,7 +43,7 @@ GPT가 만든 도형 설계(card.json)를 에픽세븐 PC 버전 프로필 카�
 **Card gallery:** [e7gear.github.io/e7-profilecard](https://e7gear.github.io/e7-profilecard/) — browse cards made by others, download their card.json, or share your own.
 
 ### Recommended AI settings
-- Model: an AI at the level of **GPT 6.3 Astra or better** is recommended.
+- Model: an AI at the level of **GPT 6.3 Astra or better** is recommended. (Claude Opus 5.6 is also confirmed to work.)
 - Reasoning effort: **Extra High or higher** is recommended.
 - With weaker models or lower reasoning effort, the design may have too few shapes or come out noticeably off.
 

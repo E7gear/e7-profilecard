@@ -26,7 +26,7 @@ const TXT = {
   out2: ["보관하던 백업으로 12월 28일 새벽까지 공개된 작품 377점을 복구했습니다. 지금은 작품을 보고 설계 파일을 받을 수 있습니다. 같은 이유로 갤러리가 멈추지 않도록 작품을 불러오는 방식도 바꿨습니다.", "We restored the 377 works published up to early December 28 (KST) from a backup. You can browse them and download designs again. We also changed how works are loaded so that the gallery does not stop for the same reason."],
   out3: ["아직 쓸 수 없는 기능", "Not available yet"],
   outA: ["작품 등록, 커미션, 12월 28일 새벽 이후 공개된 작품: 서버 한도가 초기화되는 1월 11일쯤 다시 열 예정입니다.", "Submissions, commissions, and works published after early December 28: we plan to reopen them around January 11, when the server limit resets."],
-  outB: ["Windows 프로그램 안의 갤러리: 업데이트로 고칠 예정입니다. 그동안은 이 사이트에서 설계 파일을 받아 프로그램으로 가져와 주세요.", "The gallery inside the Windows program: it will be fixed in an update. Until then, please download the design here and import it into the program."],
+  outB: ["Windows 프로그램 안의 갤러리는 2026.12.30.1 버전에서 고쳤습니다. 프로그램에서 [업데이트]를 눌러 주세요.", "The gallery inside the Windows program is fixed in version 2026.12.30.1. Please click [Update] in the program."],
   out4: ["불편을 드려 죄송합니다.", "We are sorry for the trouble."],
   noticeOld: ["이전 공지", "Earlier notice"],
   noticeTitle: ['일부 작품을 갤러리에서 삭제했습니다', 'Some works have been removed from the gallery'],
